@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbaʿīn Recite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact
+   IDEA an illuminated manuscript page: lapis border, gold rule, black naskh
+   PICTURE the hadith itself, set large, words lighting up as you recite
+   COLOUR white paper, lapis #1d3d8f, gold #b07d1e, mistake red #c23a2b, missed amber
+   TYPE Amiri for Arabic + Instrument Sans
+   LAYOUT one column up to 760px; text panel first, controls under it */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#15161a,#eceef4);--mute:light-dark(#5d6170,#9aa1b5);--lap:light-dark(#1d3d8f,#8fb0ff);--gold:light-dark(#b07d1e,#d9aa4f);--red:light-dark(#c23a2b,#ff7a69);--amb:light-dark(#a86a00,#ffbf5a);--panel:light-dark(#f4f6fb,#151d33);--line:light-dark(#d9deea,#2a3555)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(16px,4vw) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--lap);padding-bottom:12px}
+.top h1{font-size:28px;line-height:1.05;letter-spacing:-.02em;margin:0;color:var(--lap)}
+.top h1 span{font-family:Amiri,serif;font-weight:400;margin-inline-start:8px;color:var(--gold)}
+.proto{font-size:13px;color:var(--mute);margin:8px 0 0}
+.list{display:grid;gap:10px;margin-top:18px}
+.item{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);min-height:64px}
+.num{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--gold);font-weight:700;color:var(--lap)}
+.item b{display:block}.item small{color:var(--mute)}
+.badge{margin-inline-start:auto;flex:none;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.badge.done{color:var(--lap);border-color:var(--lap)}.badge.due{color:var(--amb);border-color:var(--amb)}
+.ghost{white-space:nowrap;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
+.ghost[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+</style>
+<div class="wrap">
+<header class="top"><h1>Arbaʿīn Recite <span>الأربعون</span></h1><button id="homeBtn" class="ghost" hidden>All hadith</button></header>
+<p class="proto">Prototype · 5 of 42 hadith · Arabic text and notes to be checked by a qualified reviewer before release</p>
+
+<section id="home"><div class="list" id="list"></div></section>
+
+<style>
+.hhead{margin:18px 0 4px}.hhead h2{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.meta{color:var(--mute);font-size:14px;margin:4px 0 0}
+.tabs{display:flex;gap:6px;margin:16px 0 10px;background:var(--panel);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:none;color:var(--ink);padding:10px;border-radius:9px;min-height:44px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--lap);color:var(--bg)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--lap)}
+.page{border:2px solid var(--lap);border-radius:6px;padding:6px}
+.page>div{border:1px solid var(--gold);border-radius:3px;padding:clamp(16px,4vw,28px)}
+.ar{direction:rtl;font-family:Amiri,serif;font-size:clamp(24px,5.4vw,31px);line-height:2.15;text-align:right;margin:0}
+.w{display:inline-block;padding:0 2px;border-radius:4px;transition:color .25s,background .25s}
+.w.isn{opacity:.85}
+.w.hid{color:transparent;border-bottom:2px dotted var(--line);cursor:pointer;user-select:none}
+.w.pend{color:var(--mute)}
+.w.ok{color:var(--ink)}
+.w.wrong,.w.fixed{color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:8px}
+.w.miss{color:var(--amb);background:color-mix(in srgb,var(--amb) 14%,transparent)}
+.w.peeked,.w.hint{color:var(--lap);text-decoration:underline dotted var(--lap);text-underline-offset:8px}
+.w.hint{opacity:.6}
+.w.now{box-shadow:0 3px 0 var(--gold)}
+.tr{font-size:16px;border-top:1px solid var(--line);margin:16px 0 0;padding-top:12px}
+.tr i{color:var(--mute);font-style:normal}
+.com{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:15px}
+.com h3{font-size:15px;margin:0 0 6px;color:var(--gold)}
+.com ul{margin:0;padding-inline-start:20px}.com li{margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--lap);height:44px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+<section id="study" hidden>
+<div class="hhead"><h2 id="title"></h2><p class="meta" id="meta"></p></div>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-read" aria-selected="false">Read</button>
+<button role="tab" id="t-mem" aria-selected="false">Memorise</button>
+<button role="tab" id="t-rec" aria-selected="true">Recite</button>
+</div>
+<div class="opts">
+<label class="chk"><input type="checkbox" id="narr" checked> Narrator</label>
+<label class="chk"><input type="checkbox" id="tashkeel" checked> Tashkeel</label>
+<label class="chk"><input type="checkbox" id="showTr"> Translation</label>
+<label class="chk"><input type="checkbox" id="showCom"> Commentary</label>
+</div>
+<div class="page"><div><p class="ar" id="text"></p><p class="tr" id="trans" hidden></p><div class="com" id="com" hidden></div></div></div>
+
+<div id="readCtl" class="row"><button class="ghost" id="listen">Listen</button></div>
+<div id="memCtl" hidden>
+<div class="row"><label for="hide">Hide words</label><input type="range" id="hide" min="0" max="100" step="25" value="50"><b id="hidePct">50%</b></div>
+<p class="note">Recite from memory. Tap a hidden word to peek.</p>
+</div>
+
+<style>
+.recbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.mic{display:flex;align-items:center;gap:10px;background:var(--lap);color:var(--bg);border:0;border-radius:99px;padding:12px 22px 12px 14px;min-height:56px;font-weight:700;font-size:17px}
+.mic i{width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.mic i::after{content:"";width:10px;height:16px;border-radius:6px;background:var(--lap)}
+.mic.on{background:var(--red)}.mic.on i::after{background:var(--red);border-radius:2px;width:12px;height:12px}
+.mic.on i{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--bg) 30%,transparent)}}
+.status{font-size:14px;color:var(--mute);margin:10px 0 0}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.score{grid-row:span 3;font-size:clamp(44px,10vw,64px);font-weight:700;line-height:1;color:var(--lap)}
+.result p{margin:0;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;background:currentColor}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+textarea{width:100%;font:20px/1.8 Amiri,serif;direction:rtl;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:110px}
+.sample{font-size:13px;color:var(--mute)}
+</style>
+<div id="recCtl">
+<label class="chk"><input type="checkbox" id="strict" checked> Stop at mistakes: don't move on until the word is right</label>
+<div class="recbar">
+<button class="mic" id="mic"><i></i><span id="micLbl">Start reciting</span></button>
+<button class="ghost" id="peekWord">Peek next word</button>
+<button class="ghost" id="peekAll" aria-pressed="false">Peek whole hadith</button>
+</div>
+<p class="status" id="status">Checking which microphone engine is available…</p>
+<div class="legend"><span style="color:var(--ink)">Correct</span><span style="color:var(--red)">Mistake</span><span style="color:var(--lap)">Peeked</span><span style="color:var(--amb)">Missed</span></div>
+<div class="result" id="result" hidden><div class="score" id="score"></div><p id="r1"></p><p id="r2"></p><p id="r3"></p></div>
+<details id="typeBox"><summary>Test without a microphone</summary>
+<p class="sample" id="sampleNote">Type or paste what you recited, then check it.</p>
+<textarea id="typed" dir="rtl" lang="ar"></textarea>
+<div class="row"><button class="ghost" id="checkTyped">Check this text</button><button class="ghost" id="sampleBtn">Load a sample with mistakes</button></div>
+</details>
+</div>
+</section>
+</div>
+
+<script src="match.js"></script>
+<script>
+{
+const SAW='صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ';
+const H=[
+{n:1,t:'Actions are by intentions',by:'ʿUmar ibn al-Khaṭṭāb',src:'Bukhārī 1 · Muslim 1907',
+isn:'عَنْ أَمِيرِ الْمُؤْمِنِينَ أَبِي حَفْصٍ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ قَالَ: سَمِعْتُ رَسُولَ اللَّهِ '+SAW+' يَقُولُ:',
+isnEn:'From the Commander of the Believers, Abū Ḥafṣ ʿUmar ibn al-Khaṭṭāb (may Allah be pleased with him), who said: I heard the Messenger of Allah ﷺ say:',
+ar:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ، وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوِ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ',
+en:'“Actions are only by intentions, and each person will have only what he intended. So whoever emigrated for Allah and His Messenger, his emigration is for Allah and His Messenger. And whoever emigrated for something of this world he wanted to gain, or a woman he wanted to marry, his emigration is for what he emigrated for.”',
+com:['Imam al-Nawawī opens the collection with it, as many scholars opened their books, to remind the reader to correct their intention first.','Imam Aḥmad counted it among three hadith on which Islam turns, and al-Shāfiʿī called it a third of knowledge.','Two people can make the same hijrah outwardly and receive completely different rewards. The intention decides.'],
+sample:'انما الاعمال بالنية بالنيات وانما لكل امرئ ما نوى فمن كانت هجرته الى الله ورسوله فهجرته الى الله ورسوله ومن كان كانت هجرته لدنيا يصيبها او امراة ينكحها فهجرته الى ما هاجر اليه'},
+{n:5,t:'Innovation in the religion is rejected',by:'ʿĀʾishah',src:'Bukhārī 2697 · Muslim 1718',
+isn:'عَنْ أُمِّ الْمُؤْمِنِينَ أُمِّ عَبْدِ اللَّهِ عَائِشَةَ رَضِيَ اللَّهُ عَنْهَا قَالَتْ: قَالَ رَسُولُ اللَّهِ '+SAW+':',
+isnEn:'From the Mother of the Believers, Umm ʿAbdillāh ʿĀʾishah (may Allah be pleased with her), who said: the Messenger of Allah ﷺ said:',
+ar:'مَنْ أَحْدَثَ فِي أَمْرِنَا هَذَا مَا لَيْسَ مِنْهُ فَهُوَ رَدٌّ',
+en:'“Whoever introduces into this matter of ours something that is not part of it, it is rejected.”',
+com:['Muslim also narrates: “Whoever does a deed that is not in line with our matter, it is rejected.”','Scholars pair it with Hadith 1: that one weighs the inner side of a deed (intention), this one weighs its outer form (following the Sunnah).','“Rejected” means not accepted by Allah, however good it looks.'],
+sample:'من احدث في امرنا هذا ما ليس فيه منه فهو رد'},
+{n:7,t:'The religion is sincere counsel',by:'Tamīm al-Dārī',src:'Muslim 55',
+isn:'عَنْ أَبِي رُقَيَّةَ تَمِيمِ بْنِ أَوْسٍ الدَّارِيِّ رَضِيَ اللَّهُ عَنْهُ أَنَّ النَّبِيَّ '+SAW+' قَالَ:',
+isnEn:'From Abū Ruqayyah Tamīm ibn Aws al-Dārī (may Allah be pleased with him), that the Prophet ﷺ said:',
+ar:'الدِّينُ النَّصِيحَةُ، قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ وَلِكِتَابِهِ وَلِرَسُولِهِ وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ',
+en:'“The religion is sincere counsel.” We said: “To whom?” He said: “To Allah, His Book, His Messenger, and to the leaders of the Muslims and their common people.”',
+com:['Naṣīḥah means wanting what is truly good for someone, and acting on it.','To Allah: sincere belief and worship. To His Book: believing in it, reciting it, acting on it. To His Messenger: loving and following his Sunnah.','To the leaders: supporting them in what is right and advising them well. To the common people: guiding them to their good and holding back harm.'],
+sample:'الدين النصيحه قلنا لمن قال لله ولرسوله ولكتابه ولرسوله ولائمه المسلمين وعامتهم'},
+{n:12,t:'Leaving what does not concern you',by:'Abū Hurayrah',src:'Tirmidhī 2317 · graded ḥasan by al-Nawawī',
+isn:'عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ '+SAW+':',
+isnEn:'From Abū Hurayrah (may Allah be pleased with him), who said: the Messenger of Allah ﷺ said:',
+ar:'مِنْ حُسْنِ إِسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ',
+en:'“Part of the excellence of a person’s Islam is his leaving what does not concern him.”',
+com:['What “does not concern you” is what brings no benefit to your religion or your life.','It covers speech, curiosity and time: idle talk, prying into others’ affairs, and wasted hours.'],
+sample:'من حسن اسلام الرجل المرء تركه ما لا يعنيه'},
+{n:13,t:'Love for your brother',by:'Anas ibn Mālik',src:'Bukhārī 13 · Muslim 45',
+isn:'عَنْ أَبِي حَمْزَةَ أَنَسِ بْنِ مَالِكٍ رَضِيَ اللَّهُ عَنْهُ خَادِمِ رَسُولِ اللَّهِ '+SAW+' عَنِ النَّبِيِّ '+SAW+' قَالَ:',
+isnEn:'From Abū Ḥamzah Anas ibn Mālik (may Allah be pleased with him), the servant of the Messenger of Allah ﷺ, from the Prophet ﷺ, who said:',
+ar:'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
+en:'“None of you truly believes until he loves for his brother what he loves for himself.”',
+com:['Scholars explain the negation as denying complete faith, not faith altogether.','It asks you to wish for others the good you wish for yourself, and to dislike for them what you dislike for yourself.'],
+sample:'لا يؤمن احدكم حتى يحب لاخيه ما يحبه يحب لنفسه'}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P={};try{P=JSON.parse(localStorage.getItem('arbain-progress')||'{}')}catch(e){P={}}
+const save=()=>{try{localStorage.setItem('arbain-progress',JSON.stringify(P))}catch(e){}};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const GAPS=[1,3,7,14,30];
+let cur=H[0],mode='rec',words=[],isnLen=0,res=null,peeks=new Set(),peekAllUsed=false,lastText='',lastLive=true;
+
+function badge(h){const p=P[h.n];if(!p)return'<span class="badge">New</span>';
+ if(p.next&&p.next<=today())return'<span class="badge due">Review due</span>';
+ if(p.passes>0)return'<span class="badge done">Best '+p.best+'%</span>';
+ return'<span class="badge">Last '+p.last+'%</span>'}
+function renderList(){$('list').innerHTML=H.map(h=>'<button class="item" data-n="'+h.n+'"><span class="num">'+h.n+'</span><span><b>'+esc(h.t)+'</b><small>'+esc(h.by)+' · '+esc(h.src)+'</small></span>'+badge(h)+'</button>').join('')}
+function show(view){const st=view==='study';$('home').hidden=st;$('study').hidden=!st;$('homeBtn').hidden=!st;window.scrollTo(0,0)}
+
+function resetSession(){res=null;peeks=new Set();peekAllUsed=false;lastText='';$('peekAll').setAttribute('aria-pressed','false');$('result').hidden=true}
+function buildWords(){const iw=$('narr').checked?cur.isn.split(/\s+/):[];isnLen=iw.length;words=iw.concat(cur.ar.split(/\s+/))}
+function open(n){cur=H.find(h=>h.n==n)||H[0];
+ $('title').textContent=cur.n+'. '+cur.t;$('meta').textContent='Narrated by '+cur.by+' · '+cur.src;
+ $('com').innerHTML='<h3>Commentary</h3><ul>'+cur.com.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>';
+ $('typed').value='';$('sampleNote').textContent='Type or paste what you recited, then check it.';
+ try{if(location.hash!=='#hadith-'+cur.n)history.replaceState(null,'','#hadith-'+cur.n)}catch(e){}
+ buildWords();resetSession();setMode(mode);show('study')}
+
+function hiddenAt(i){const lvl=+$('hide').value/100;return ((i*7+3)%10)/10<lvl}
+function renderText(){const tk=$('tashkeel').checked,all=$('peekAll').getAttribute('aria-pressed')==='true';
+ $('text').innerHTML=words.map((w,i)=>{let c='w'+(i<isnLen?' isn':''),shown=tk?w:Match.strip(w);
+  if(mode==='mem'){if(hiddenAt(i)&&!peeks.has(i))c+=' hid'}
+  else if(mode==='rec'){const s=res?res.states[i]:'pending';
+   if(s==='pending'){c+=peeks.has(i)?' hint':(all?' pend':' hid');if(i===(res?res.cursor:0)&&listening)c+=' now'}else c+=' '+s}
+  return'<span class="'+c+'" data-i="'+i+'"'+(res&&res.heard[i]?' title="Heard: '+esc(res.heard[i])+'"':'')+'>'+esc(shown)+'</span>'}).join(' ');
+ $('trans').hidden=!$('showTr').checked;$('com').hidden=!$('showCom').checked;
+ $('trans').innerHTML=($('narr').checked?'<i>'+esc(cur.isnEn)+'</i> ':'')+esc(cur.en)}
+function setMode(m){mode=m;['read','mem','rec'].forEach(k=>$('t-'+k).setAttribute('aria-selected',k===m));
+ $('readCtl').hidden=m!=='read';$('memCtl').hidden=m!=='mem';$('recCtl').hidden=m!=='rec';
+ if(m!=='rec'&&listening)stopMic();peeks=new Set();renderText()}
+
+function runAlign(text,live){const strict=$('strict').checked;
+ return strict?Match.alignStrict(words,text,live,peeks):Match.align(words,text,live)}
+function update(text,live,rec){lastText=text;lastLive=live;res=runAlign(text,live);
+ if(!$('strict').checked)res.states=res.states.map((s,i)=>s==='ok'&&peeks.has(i)?'peeked':s);
+ renderText();if(!live)finish(rec)}
+function finish(rec){$('result').hidden=false;$('score').textContent=res.score+'%';
+ const cnt=k=>res.states.filter(s=>s===k).length,mist=cnt('wrong')+cnt('fixed');
+ $('r1').textContent=res.ok+' of '+res.total+' words right first time';
+ $('r2').textContent=mist+' mistake'+(mist===1?'':'s')+' · '+cnt('peeked')+' peeked · '+cnt('miss')+' missed';
+ if(!rec){$('r3').textContent='Typed check only. Recite with the microphone to save progress.';return}
+ const pass=res.score>=90&&!peekAllUsed;
+ const p=P[cur.n]||{best:0,passes:0};p.last=res.score;p.best=Math.max(p.best||0,res.score);p.date=today();
+ p.passes=pass?(p.passes||0)+1:0;const gap=pass?GAPS[Math.min(p.passes-1,GAPS.length-1)]:1;p.next=addDays(gap);P[cur.n]=p;save();
+ $('r3').textContent=pass?'Memorised. Next review in '+gap+' day'+(gap>1?'s':'')+'.':(peekAllUsed?'You peeked at the whole hadith, so this does not count as memorised.':'Practise the red words, then try again.');
+ renderList()}
+
+/* microphone: Claude dictation inside Claude, browser speech recognition elsewhere */
+let engine=null,dict=null,rec=null,listening=false,finals=[],partial='';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const setStatus=t=>{$('status').textContent=t};
+const heardText=()=>finals.join(' ')+' '+partial;
+function micUI(on){listening=on;$('mic').classList.toggle('on',on);$('micLbl').textContent=on?'Stop':'Start reciting';renderText()}
+function startMic(){finals=[];partial='';resetSession();$('typed').value='';
+ if(engine==='claude'&&dict){dict.start().catch(err=>{micUI(false);setStatus(err&&err.message==='not_granted'?'Microphone permission was declined.':'Could not start dictation.')});micUI(true);setStatus('Listening. Recite from memory.');return}
+ if(SR){try{rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{partial='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finals.push(t);else partial+=t+' '}update(heardText(),true);if(res.cursor>=res.total)stopMic()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micUI(false);setStatus('Microphone blocked here. Open the public link, or use “Test without a microphone”.')}};
+  rec.onend=()=>{if(listening){try{rec.start()}catch(x){}}};
+  rec.start();micUI(true);setStatus('Listening in Arabic. Recite from memory.')}catch(x){setStatus('Could not start the microphone.')}
+  return}
+ setStatus('No speech recognition in this browser. Try Chrome, or use “Test without a microphone”.')}
+function stopMic(){micUI(false);if(rec){try{rec.stop()}catch(x){}rec=null}
+ if(engine==='claude'&&dict){dict.stop().then(()=>update(heardText(),false,true)).catch(()=>update(heardText(),false,true));return}
+ update(heardText(),false,true)}
+
+if(SR){engine='browser';setStatus('Ready. Tap Start and recite in Arabic.')}
+if(window.claude&&window.claude.use){window.claude.use('dictation').then(d=>{if(!d){if(!SR)setStatus('Voice needs Chrome or the public link. You can still test by typing below.');return}
+ dict=d;engine='claude';setStatus('Ready. Tap Start and recite in Arabic.');
+ d.onPartial(({text})=>{partial=text;update(heardText(),true)});
+ d.onFinal(({text})=>{finals.push(text);partial='';update(heardText(),true)});
+ d.onState(({state})=>{if(state==='idle'&&listening&&engine==='claude'){micUI(false);update(heardText(),false,true)}})}).catch(()=>{})}
+else if(!SR)setStatus('Voice needs Chrome or the public link. You can still test by typing below.');
+
+function rerun(){if(res)update(lastText,lastLive,false);else renderText()}
+$('mic').onclick=()=>{listening?stopMic():startMic()};
+$('peekWord').onclick=()=>{const i=res?res.cursor:0;if(i<words.length){peeks.add(i);rerun()}};
+$('peekAll').onclick=()=>{const on=$('peekAll').getAttribute('aria-pressed')!=='true';$('peekAll').setAttribute('aria-pressed',on);if(on)peekAllUsed=true;renderText()};
+$('strict').onchange=()=>{if(res)update(lastText,lastLive,false)};
+$('narr').onchange=()=>{buildWords();resetSession();renderText()};
+['tashkeel','showTr','showCom'].forEach(id=>$(id).onchange=renderText);
+$('hide').oninput=()=>{$('hidePct').textContent=$('hide').value+'%';peeks=new Set();renderText()};
+$('text').onclick=e=>{const s=e.target.closest('.w');if(!s)return;const i=+s.dataset.i;
+ if(mode==='mem'){peeks.has(i)?peeks.delete(i):peeks.add(i);renderText()}
+ else if(mode==='rec'){if(s.classList.contains('hid')){peeks.add(i);rerun()}else if(res&&res.heard[i])setStatus('You said “'+res.heard[i]+'” here.')}};
+$('t-read').onclick=()=>setMode('read');$('t-mem').onclick=()=>setMode('mem');$('t-rec').onclick=()=>setMode('rec');
+$('checkTyped').onclick=()=>{if(!$('typed').value.trim()){setStatus('Type what you recited first.');return}update($('typed').value,false,false)};
+$('sampleBtn').onclick=()=>{const t=($('narr').checked?Match.strip(cur.isn)+' ':'')+cur.sample;$('typed').value=t;$('sampleNote').textContent='Sample recitation: a few mistakes, each corrected straight after.';update(t,false,false)};
+$('listen').onclick=()=>{try{const u=new SpeechSynthesisUtterance(Match.strip(words.join(' ')));u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){setStatus('Audio playback is not available in this browser.')}};
+$('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.n)};
+$('homeBtn').onclick=()=>{if(listening)stopMic();try{history.replaceState(null,'','#')}catch(x){}show('home')};
+renderList();
+const m=/^#hadith-(\d+)$/.exec(location.hash);open(m?m[1]:1);
+$('typeBox').open=true;$('sampleBtn').click();
+}
+</script>
+</body>
+</html>
