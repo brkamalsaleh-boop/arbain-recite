@@ -106,7 +106,9 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--lap);height:44px}
 .mic.on{background:var(--red)}.mic.on i::after{background:var(--red);border-radius:2px;width:12px;height:12px}
 .mic.on i{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--bg) 30%,transparent)}}
-.status{font-size:14px;color:var(--mute);margin:10px 0 0}
+.status{font-size:15px;color:var(--mute);margin:10px 0 0}
+.status.err{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid var(--red);border-radius:10px;padding:10px 12px;font-weight:600}
+.diag{font-size:13px;color:var(--mute);margin-top:24px}
 .result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
 .score{grid-row:span 3;font-size:clamp(44px,10vw,64px);font-weight:700;line-height:1;color:var(--lap)}
 .result p{margin:0;font-size:15px}
@@ -133,6 +135,7 @@ textarea{width:100%;font:20px/1.8 Amiri,serif;direction:rtl;padding:10px;border:
 <div class="row"><button class="ghost" id="checkTyped">Check this text</button><button class="ghost" id="sampleBtn">Load a sample with mistakes</button></div>
 </details>
 </div>
+<p class="diag" id="diag"></p>
 </section>
 </div>
 
@@ -234,18 +237,19 @@ function finish(rec){$('result').hidden=false;$('score').textContent=res.score+'
 /* microphone: Claude dictation inside Claude, browser speech recognition elsewhere */
 let engine=null,dict=null,rec=null,listening=false,finals=[],partial='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const setStatus=t=>{$('status').textContent=t};
+const setStatus=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
 const heardText=()=>finals.join(' ')+' '+partial;
 function micUI(on){listening=on;$('mic').classList.toggle('on',on);$('micLbl').textContent=on?'Stop':'Start reciting';renderText()}
 function startMic(){finals=[];partial='';resetSession();$('typed').value='';
  if(engine==='claude'&&dict){dict.start().catch(err=>{micUI(false);setStatus(err&&err.message==='not_granted'?'Microphone permission was declined.':'Could not start dictation.')});micUI(true);setStatus('Listening. Recite from memory.');return}
  if(SR){try{rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
   rec.onresult=e=>{partial='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finals.push(t);else partial+=t+' '}update(heardText(),true);if(res.cursor>=res.total)stopMic()};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micUI(false);setStatus('Microphone blocked here. Open the public link, or use “Test without a microphone”.')}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micUI(false);setStatus('Microphone blocked here. Open the public link, or use “Test without a microphone”.',true)}else{micUI(false);setStatus('Speech recognition error: '+e.error+'. On iPhone, check Settings → General → Keyboard → Enable Dictation, and that Siri is on.',true)}};
+  rec.onstart=()=>setStatus('Listening in Arabic. Recite from memory.');
   rec.onend=()=>{if(listening){try{rec.start()}catch(x){}}};
-  rec.start();micUI(true);setStatus('Listening in Arabic. Recite from memory.')}catch(x){setStatus('Could not start the microphone.')}
+  rec.start();micUI(true);setStatus('Starting the microphone…')}catch(x){micUI(false);setStatus('Could not start the microphone: '+(x&&x.message||x),true)}
   return}
- setStatus('No speech recognition in this browser. Try Chrome, or use “Test without a microphone”.')}
+ setStatus('This browser has no speech recognition. On iPhone open the link in Safari itself (not inside another app). On a computer use Chrome.',true)}
 function stopMic(){micUI(false);if(rec){try{rec.stop()}catch(x){}rec=null}
  if(engine==='claude'&&dict){dict.stop().then(()=>update(heardText(),false,true)).catch(()=>update(heardText(),false,true));return}
  update(heardText(),false,true)}
@@ -259,7 +263,9 @@ if(window.claude&&window.claude.use){window.claude.use('dictation').then(d=>{if(
 else if(!SR)setStatus('Voice needs Chrome or the public link. You can still test by typing below.');
 
 function rerun(){if(res)update(lastText,lastLive,false);else renderText()}
-$('mic').onclick=()=>{listening?stopMic():startMic()};
+$('mic').onclick=()=>{try{listening?stopMic():startMic()}catch(x){setStatus('Error: '+(x&&x.message||x),true)}};
+window.addEventListener('error',e=>setStatus('Script error: '+e.message,true));
+$('diag').textContent='Diagnostics: speech recognition '+(SR?'available':'NOT available')+' · secure page '+(window.isSecureContext?'yes':'no')+' · '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,140);
 $('peekWord').onclick=()=>{const i=res?res.cursor:0;if(i<words.length){peeks.add(i);rerun()}};
 $('peekAll').onclick=()=>{const on=$('peekAll').getAttribute('aria-pressed')!=='true';$('peekAll').setAttribute('aria-pressed',on);if(on)peekAllUsed=true;renderText()};
 $('strict').onchange=()=>{if(res)update(lastText,lastLive,false)};
