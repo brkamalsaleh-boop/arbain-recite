@@ -147,6 +147,13 @@ textarea{width:100%;font:20px/1.8 Amiri,serif;direction:rtl;padding:10px;border:
 <p class="status" id="status">Checking which microphone engine is available…</p>
 <div class="legend"><span style="color:var(--ink)">Correct</span><span style="color:var(--red)">Mistake</span><span style="color:var(--lap)">Peeked</span><span style="color:var(--amb)">Missed</span></div>
 <div class="result" id="result" hidden><div class="score" id="score"></div><p id="r1"></p><p id="r2"></p><p id="r3"></p></div>
+<details id="engBox"><summary>Voice engine</summary>
+<p class="sample">Azure Speech gives live, more accurate Arabic recognition. Its free tier covers 5 hours of recitation a month. Your key is saved only in this browser on this device.</p>
+<div class="row"><label class="chk" style="flex:1 1 100%">Key <input id="azKey" type="password" autocomplete="off" style="flex:1;font:16px inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label>
+<label class="chk">Region <input id="azRegion" value="australiaeast" autocomplete="off" style="width:11em;font:16px inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label></div>
+<div class="row"><button class="ghost" id="azSave">Use Azure</button><button class="ghost" id="azClear">Use phone's built-in recognition</button></div>
+<p class="sample" id="engNote"></p>
+</details>
 <details id="histBox"><summary id="histSum">Your history</summary><div id="histList"></div></details>
 <details id="typeBox"><summary>Test without a microphone</summary>
 <p class="sample" id="sampleNote">Type or paste what you recited, then check it.</p>
@@ -255,12 +262,13 @@ function renderHist(){const h=(P[cur.n]&&P[cur.n].hist)||[];$('histSum').textCon
  $('histList').innerHTML=h.length?h.slice().reverse().map(a=>'<div class="hrow"><span>'+esc(a.d.slice(5))+'</span><span class="hbar"><i style="width:'+(+a.s)+'%"></i></span><b>'+(+a.s)+'%</b><small>'+(+a.m)+' mistake'+(a.m==1?'':'s')+' · '+(+a.k)+' peeked'+(a.x?'':' · relaxed mode')+'</small></div>').join(''):'<p class="sample">No recitations yet. Your attempts will appear here.</p>'}
 
 /* microphone: Claude dictation inside Claude, browser speech recognition elsewhere */
-let engine=null,dict=null,rec=null,listening=false,finals=[],partial='',sess='',alts=new Set();
+let az=null,azOn=false,engine=null,dict=null,rec=null,listening=false,finals=[],partial='',sess='',alts=new Set();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const setStatus=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
 const heardText=()=>finals.join(' ')+' '+partial;
 function micUI(on){listening=on;$('mic').classList.toggle('on',on);$('micLbl').textContent=on?'Stop':'Start reciting';renderText()}
 function startMic(){finals=[];partial='';sess='';alts=new Set();resetSession();$('typed').value='';
+ if(azOn&&window.SpeechSDK){startAzure();return}
  if(engine==='claude'&&dict){let pr;try{pr=dict.start()}catch(x){setStatus('Voice isn’t available inside Claude. Open the public link in Safari or Chrome.',true);return}Promise.resolve(pr).catch(err=>{micUI(false);setStatus(err&&err.message==='not_granted'?'Microphone permission was declined.':'Voice isn’t available here. Open the public link in Safari or Chrome.',true)});micUI(true);setStatus('Listening. Recite from memory.');return}
  if(SR){try{rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript+' ';for(let k=1;k<e.results[i].length;k++)Match.tokens(e.results[i][k].transcript).forEach(w=>alts.add(w))}sess=t;partial=t;update(heardText(),true);if(res.cursor>=res.total)stopMic()};
@@ -270,7 +278,8 @@ function startMic(){finals=[];partial='';sess='';alts=new Set();resetSession();$
   rec.start();micUI(true);setStatus('Starting the microphone…')}catch(x){micUI(false);setStatus('Could not start the microphone: '+(x&&x.message||x),true)}
   return}
  setStatus('This browser has no speech recognition. On iPhone open the link in Safari itself (not inside another app). On a computer use Chrome.',true)}
-function stopMic(){micUI(false);if(rec){try{rec.stop()}catch(x){}rec=null}
+function stopMic(){micUI(false);if(az){const r=az;az=null;r.stopContinuousRecognitionAsync(()=>{try{r.close()}catch(x){}update(heardText(),false,true)},()=>update(heardText(),false,true));return}
+ if(rec){try{rec.stop()}catch(x){}rec=null}
  if(engine==='claude'&&dict){dict.stop().then(()=>update(heardText(),false,true)).catch(()=>update(heardText(),false,true));return}
  update(heardText(),false,true)}
 
@@ -282,6 +291,28 @@ if(window.claude&&window.claude.use){window.claude.use('dictation').then(d=>{if(
  d.onState(({state})=>{if(state==='idle'&&listening&&engine==='claude'){micUI(false);update(heardText(),false,true)}})}).catch(()=>{})}
 else if(!SR)setStatus('Voice needs Chrome or the public link. You can still test by typing below.');
 
+function startAzure(){const S=window.SpeechSDK,c=azCfg();try{
+ const sc=S.SpeechConfig.fromSubscription(c.key,c.region);sc.speechRecognitionLanguage='ar-SA';
+ az=new S.SpeechRecognizer(sc,S.AudioConfig.fromDefaultMicrophoneInput());
+ const pl=S.PhraseListGrammar.fromRecognizer(az);
+ words.map(w=>Match.strip(w).replace(/[،؛:؟.“”]/g,'')).filter(Boolean).forEach(w=>pl.addPhrase(w));
+ words.map(w=>Match.strip(w)).join(' ').split(/[،؛:؟.]/).map(x=>x.trim()).filter(x=>x.split(' ').length>1).forEach(x=>pl.addPhrase(x));
+ az.recognizing=(s,e)=>{partial=e.result.text||'';update(heardText(),true);if(res&&res.cursor>=res.total)stopMic()};
+ az.recognized=(s,e)=>{if(e.result.reason===S.ResultReason.RecognizedSpeech&&e.result.text){finals.push(e.result.text)}partial='';if(listening){update(heardText(),true);if(res&&res.cursor>=res.total)stopMic()}};
+ az.canceled=(s,e)=>{if(e.reason===S.CancellationReason.Error){micUI(false);az=null;setStatus('Azure error: '+(e.errorDetails||'unknown')+'. Check the key and region.',true)}};
+ micUI(true);setStatus('Connecting to Azure…');
+ az.startContinuousRecognitionAsync(()=>{if(az&&listening)setStatus('Listening (Azure). Recite from memory.')},err=>{micUI(false);az=null;setStatus('Could not start Azure: '+err,true)})
+ }catch(x){micUI(false);az=null;setStatus('Could not start Azure: '+(x&&x.message||x),true)}}
+function azCfg(){try{return JSON.parse(localStorage.getItem('arbain-azure')||'null')}catch(x){return null}}
+function loadAzure(){const c=azCfg();if(!c){azOn=false;$('engNote').textContent='Currently using the phone’s built-in recognition.';return}
+ $('azRegion').value=c.region;$('engNote').textContent='Loading Azure…';
+ const go=()=>{azOn=true;$('engNote').textContent='Using Azure Speech ('+c.region+').';setStatus('Ready (Azure). Tap Start and recite in Arabic.')};
+ if(window.SpeechSDK)return go();
+ const sc=document.createElement('script');sc.src='azure-speech-sdk.js';
+ sc.onload=go;sc.onerror=()=>{azOn=false;$('engNote').textContent='Could not load Azure. Check your connection.'};document.head.appendChild(sc)}
+$('azSave').onclick=()=>{const key=$('azKey').value.trim(),region=$('azRegion').value.trim().toLowerCase().replace(/\s+/g,'');if(!key||!region){$('engNote').textContent='Enter both the key and the region.';return}
+ try{localStorage.setItem('arbain-azure',JSON.stringify({key,region}))}catch(x){}$('azKey').value='';loadAzure()};
+$('azClear').onclick=()=>{try{localStorage.removeItem('arbain-azure')}catch(x){}azOn=false;loadAzure();setStatus(SR?'Ready. Tap Start and recite in Arabic.':'This browser has no speech recognition.')};
 function rerun(){if(res)update(lastText,lastLive,false);else renderText()}
 $('mic').onclick=()=>{try{listening?stopMic():startMic()}catch(x){setStatus('Error: '+(x&&x.message||x),true)}};
 window.addEventListener('error',e=>setStatus('Script error: '+e.message,true));
@@ -300,7 +331,7 @@ $('sampleBtn').onclick=()=>{const t=($('narr').checked?Match.strip(cur.isn)+' ':
 $('listen').onclick=()=>{try{const u=new SpeechSynthesisUtterance(Match.strip(words.join(' ')));u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){setStatus('Audio playback is not available in this browser.')}};
 $('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.n)};
 $('homeBtn').onclick=()=>{if(listening)stopMic();try{history.replaceState(null,'','#')}catch(x){}show('home')};
-renderList();
+renderList();loadAzure();
 const m=/^#hadith-(\d+)$/.exec(location.hash);open(m?m[1]:1);
 }
 </script>
