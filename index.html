@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pbar{display:block;height:5px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--lap)}
 .badge{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
 .badge.done{color:var(--lap);border-color:var(--lap)}.badge.due{color:var(--amb);border-color:var(--amb)}
+.ghost[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
 .ghost{white-space:nowrap;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
 </style>
 <div class="wrap">
@@ -131,6 +132,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <div class="recbar">
 <button class="mic" id="mic"><i></i><span id="micLbl">Start reciting</span></button>
 <button class="ghost" id="peekWord">Peek next word</button>
+<button class="ghost" id="showAll" aria-pressed="false">Show hadith</button>
 </div>
 <p class="heard" id="heardLine" dir="rtl" lang="ar"></p>
 <p class="status" id="status"></p>
@@ -180,7 +182,7 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const today=()=>ymd(new Date());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const GAPS=[1,3,7,14,30];
-let cur=H[0],mode='mem',words=[],isnLen=0,res=null,peeks=new Set(),lastText='',lastLive=true;
+let cur=H[0],mode='mem',words=[],isnLen=0,res=null,peeks=new Set(),lastText='',lastLive=true,showAll=false,showUsed=false;
 const setStatus=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
 
 /* invite links: #invite-<data> stores a friend's voice settings once */
@@ -200,12 +202,12 @@ function renderHome(){const mem=H.filter(h=>P[h.n]&&P[h.n].mem).length,started=H
  $('contBtn').textContent=(isDue?'Review':(P[nx.n]?'Continue':'Start with'))+' Hadith '+nx.n;$('contBtn').dataset.n=nx.n;
  $('list').innerHTML=H.map(h=>{const p=P[h.n],best=p?p.best||0:0;
   let b='';if(p&&p.next&&p.next<=today()&&p.mem)b='<span class="badge due">Review</span>';else if(p&&p.mem)b='<span class="badge done">Memorised</span>';else if(p)b='<span class="badge">'+best+'%</span>';
-  return'<button class="item" data-n="'+h.n+'"><span class="num'+(p&&p.mem?' done':'')+'">'+h.n+'</span><span><b>'+esc(h.t)+'</b><small>'+esc(h.by)+'</small>'+(p?'<span class="pbar"><i style="width:'+best+'%"></i></span>':'')+'</span>'+b+'</button>'}).join('')}
+  return'<button class="item" data-n="'+h.n+'"><span class="num'+(p&&p.mem?' done':'')+'">'+h.n+'</span><span><b>'+esc(h.t)+'</b><small>'+esc(h.by)+(p?' · best '+best+'%':'')+'</small>'+(p?'<span class="pbar"><i style="width:'+(p.mem?100:best)+'%"></i></span>':'')+'</span>'+b+'</button>'}).join('')}
 
 function show(view){const st=view==='study';$('home').hidden=st;$('study').hidden=!st;$('navbar').hidden=!st;if(!st)renderHome();window.scrollTo(0,0)}
 
 /* study */
-function resetSession(){res=null;peeks=new Set();lastText='';$('result').hidden=true;$('heardLine').textContent=''}
+function resetSession(){res=null;peeks=new Set();lastText='';showAll=false;showUsed=false;$('showAll').setAttribute('aria-pressed','false');$('showAll').textContent='Show hadith';$('result').hidden=true;$('heardLine').textContent=''}
 function buildWords(){const iw=$('narr').checked?cur.isn.split(/\s+/).filter(Boolean):[];isnLen=iw.length;words=iw.concat(cur.ar.split(/\s+/).filter(Boolean))}
 function open(n){if(listening)stopMic();cur=H.find(h=>h.n==n)||H[0];
  $('title').textContent=cur.n+'. '+cur.t;$('meta').textContent='Narrated by '+cur.by+' · '+cur.src;$('srcAr').textContent=cur.srcAr;
@@ -215,7 +217,7 @@ function open(n){if(listening)stopMic();cur=H.find(h=>h.n==n)||H[0];
 function renderText(){const tk=$('tashkeel').checked;
  $('text').innerHTML=words.map((w,i)=>{let c='w'+(i<isnLen?' isn':''),shown=tk?w:Match.strip(w);
   if(mode==='mem'){const s=res?res.states[i]:'pending';
-   if(s==='pending'){c+=peeks.has(i)?' hint':' hid';if(i===(res?res.cursor:0)&&listening)c+=' now'}else c+=' '+s}
+   if(s==='pending'){c+=(peeks.has(i)||showAll)?' hint':' hid';if(i===(res?res.cursor:0)&&listening)c+=' now'}else c+=' '+s}
   return'<span class="'+c+'" data-i="'+i+'"'+(res&&res.heard[i]?' title="Heard: '+esc(res.heard[i])+'"':'')+'>'+esc(shown)+'</span>'}).join(' ');
  $('trans').hidden=!$('showTr').checked;$('trans').innerHTML=($('narr').checked?'<i>Narrated by '+esc(cur.by)+'.</i> ':'')+esc(cur.en)}
 function setMode(m){mode=m;$('t-read').setAttribute('aria-selected',m==='read');$('t-mem').setAttribute('aria-selected',m==='mem');
@@ -232,12 +234,12 @@ function finish(rec){$('result').hidden=false;$('score').textContent=res.score+'
  $('r1').textContent=res.ok+' of '+res.total+' words right first time';
  $('r2').textContent=mist+' mistake'+(mist===1?'':'s')+' · '+cnt('peeked')+' peeked · '+cnt('miss')+' missed';
  if(!rec)return;
- const pass=res.score>=90;
+ const pass=res.score>=90&&!showUsed;
  const p=P[cur.n]||{best:0,passes:0};p.last=res.score;p.best=Math.max(p.best||0,res.score);
  p.passes=pass?(p.passes||0)+1:0;if(pass)p.mem=true;const gap=pass?GAPS[Math.min(p.passes-1,GAPS.length-1)]:1;p.next=addDays(gap);
  const nw=new Date();p.hist=(p.hist||[]).concat([{d:ymd(nw)+' '+String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0'),s:res.score,m:mist,k:cnt('peeked'),x:$('strict').checked}]).slice(-60);
  P[cur.n]=p;save();
- $('r3').textContent=pass?'Memorised. Next review in '+gap+' day'+(gap>1?'s':'')+'.':'Practise the red words, then try again.';
+ $('r3').textContent=pass?'Memorised. Next review in '+gap+' day'+(gap>1?'s':'')+'.':(showUsed&&res.score>=90?'Well done. You looked at the whole hadith this time, so recite it once without “Show hadith” to mark it memorised.':'Practise the red words, then try again.');
  renderHist()}
 function renderHist(){const h=(P[cur.n]&&P[cur.n].hist)||[];$('histSum').textContent='Your history ('+h.length+' recitation'+(h.length===1?'':'s')+')';
  $('histList').innerHTML=h.length?h.slice().reverse().map(a=>'<div class="hrow"><span>'+esc(a.d.slice(5))+'</span><span class="hbar"><i style="width:'+(+a.s)+'%"></i></span><b>'+(+a.s)+'%</b><small>'+(+a.m)+' mistake'+(a.m==1?'':'s')+' · '+(+a.k)+' peeked'+(a.x?'':' · relaxed mode')+'</small></div>').join(''):'<p class="small">No recitations yet. Your attempts will appear here.</p>'}
@@ -297,6 +299,7 @@ $('shareBtn').onclick=()=>{const c=azCfg();if(!c)return;
 /* events */
 $('mic').onclick=()=>{try{listening?stopMic():startMic()}catch(x){setStatus('Error: '+(x&&x.message||x),true)}};
 $('peekWord').onclick=()=>{let i=res?res.cursor:0;while(i<words.length&&peeks.has(i))i++;if(i<words.length){peeks.add(i);if(res)update(lastText,lastLive,false);else renderText()}};
+$('showAll').onclick=()=>{showAll=!showAll;if(showAll)showUsed=true;$('showAll').setAttribute('aria-pressed',showAll);$('showAll').textContent=showAll?'Hide hadith':'Show hadith';renderText()};
 $('strict').onchange=()=>{if(res)update(lastText,lastLive,false)};
 $('narr').onchange=()=>{buildWords();resetSession();renderText()};
 ['tashkeel','showTr'].forEach(id=>$(id).onchange=renderText);
