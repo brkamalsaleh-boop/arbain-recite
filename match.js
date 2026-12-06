@@ -25,25 +25,28 @@
     return d[m][n];
   }
   function skel(w) { return w.charAt(0) + w.slice(1).replace(/[\u0627\u0648\u064A]/g, ''); }
+  function key(w) { return skel(w.replace(/\u0630/g, '\u0632').replace(/\u0638/g, '\u0636').replace(/\u062B/g, '\u0633').replace(/\u0635/g, '\u0633').replace(/\u0637/g, '\u062A').replace(/\u0642/g, '\u0643').replace(/\u0639/g, '')); }
   function same(h, e) {
     if (!h || !e) return false;
     if (h === e) return true;
+    if (h.length >= 3 && e.length >= 3 && key(h) === key(e) && key(e).length >= 2) return true;
     if (h.length > 1 && e.length > 1 && skel(h) === skel(e) && skel(e).length >= 2) return true;
     if (h === 'و' + e || e === 'و' + h) return true;
     var L = Math.max(h.length, e.length);
     var r = 1 - lev(h, e) / L;
     if (L <= 4) return false;
-    return L <= 6 ? r >= 0.8 : r >= 0.75;
+    return L <= 6 ? r >= 0.8 : r >= 0.72;
   }
   /* exp: array of display words; heardText: everything heard so far.
      live=true leaves unheard words pending; live=false marks them missed. */
-  function align(exp, heardText, live) {
+  function align(exp, heardText, live, alts) {
+    alts = alts || new Set();
     var E = exp.map(norm), H = tokens(heardText), n = E.length, N = H.length;
     var st = E.map(function () { return 'pending'; }), got = E.map(function () { return ''; });
     var extras = [], i = 0, j = 0, k, f;
     while (j < N && i < n) {
       var h = H[j];
-      if (same(h, E[i])) { st[i] = 'ok'; i++; j++; continue; }
+      if (same(h, E[i]) || (alts.has(E[i]) && !(i + 1 < n && same(h, E[i + 1])))) { st[i] = 'ok'; i++; j++; continue; }
       if (j + 1 < N && same(h + H[j + 1], E[i])) { st[i] = 'ok'; i++; j += 2; continue; }
       if (i + 1 < n && same(h, E[i] + E[i + 1])) { st[i] = st[i + 1] = 'ok'; i += 2; j++; continue; }
       if (j + 1 < N && same(H[j + 1], E[i])) { extras.push(h); j++; continue; }
@@ -63,7 +66,8 @@
 
   /* Strict mode: the cursor only moves when the current word is said correctly.
      Words said after a mistake are "fixed" (shown red); peeked words are "peeked". */
-  function alignStrict(exp, heardText, live, peeked) {
+  function alignStrict(exp, heardText, live, peeked, alts) {
+    alts = alts || new Set();
     var E = exp.map(norm), H = tokens(heardText), n = E.length, N = H.length;
     var st = E.map(function () { return 'pending'; }), got = E.map(function () { return ''; });
     var err = E.map(function () { return 0; }), i = 0, j = 0, k;
@@ -74,6 +78,7 @@
       if (same(h, E[i])) { done(i); i++; j++; continue; }
       if (j + 1 < N && same(h + H[j + 1], E[i])) { done(i); i++; j += 2; continue; }
       if (i + 1 < n && same(h, E[i] + E[i + 1])) { done(i); done(i + 1); i += 2; j++; continue; }
+      if (alts.has(E[i]) && !(i + 1 < n && same(h, E[i + 1]))) { done(i); i++; j++; continue; }
       if (live && j === N - 1) break;
       if ((i > 0 && same(h, E[i - 1])) || (i > 1 && same(h, E[i - 2]))) { j++; continue; }
       if (err[i] >= 2 && i + 1 < n && same(h, E[i + 1])) { st[i] = 'fixed'; i++; continue; }

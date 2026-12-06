@@ -120,6 +120,7 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--lap);height:44px}
 .mic.on{background:var(--red)}.mic.on i::after{background:var(--red);border-radius:2px;width:12px;height:12px}
 .mic.on i{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--bg) 30%,transparent)}}
+.heard{font:18px/1.6 Amiri,serif;color:var(--mute);margin:10px 0 0;min-height:1.6em;text-align:right}
 .status{font-size:15px;color:var(--mute);margin:10px 0 0}
 .status.err{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid var(--red);border-radius:10px;padding:10px 12px;font-weight:600}
 .diag{font-size:13px;color:var(--mute);margin-top:24px}
@@ -142,6 +143,7 @@ textarea{width:100%;font:20px/1.8 Amiri,serif;direction:rtl;padding:10px;border:
 <button class="mic" id="mic"><i></i><span id="micLbl">Start reciting</span></button>
 <button class="ghost" id="peekWord">Peek next word</button>
 </div>
+<p class="heard" id="heardLine" dir="rtl" lang="ar"></p>
 <p class="status" id="status">Checking which microphone engine is available…</p>
 <div class="legend"><span style="color:var(--ink)">Correct</span><span style="color:var(--red)">Mistake</span><span style="color:var(--lap)">Peeked</span><span style="color:var(--amb)">Missed</span></div>
 <div class="result" id="result" hidden><div class="score" id="score"></div><p id="r1"></p><p id="r2"></p><p id="r3"></p></div>
@@ -235,8 +237,8 @@ function setMode(m){mode=m;['read','mem','rec'].forEach(k=>$('t-'+k).setAttribut
  if(m!=='rec'&&listening)stopMic();peeks=new Set();memShown=0;$('memToggle').textContent=memHidden?'Show text':'Hide text';renderText()}
 
 function runAlign(text,live){const strict=$('strict').checked;
- return strict?Match.alignStrict(words,text,live,peeks):Match.align(words,text,live)}
-function update(text,live,rec){lastText=text;lastLive=live;res=runAlign(text,live);
+ return strict?Match.alignStrict(words,text,live,peeks,alts):Match.align(words,text,live,alts)}
+function update(text,live,rec){lastText=text;lastLive=live;if(listening){const t=String(text).trim().split(/\s+/);$('heardLine').textContent=t.length>1||t[0]?'يُسمع: '+t.slice(-10).join(' '):''}res=runAlign(text,live);
  if(!$('strict').checked)res.states=res.states.map((s,i)=>s==='ok'&&peeks.has(i)?'peeked':s);
  renderText();if(!live)finish(rec)}
 function finish(rec){$('result').hidden=false;$('score').textContent=res.score+'%';
@@ -253,15 +255,15 @@ function renderHist(){const h=(P[cur.n]&&P[cur.n].hist)||[];$('histSum').textCon
  $('histList').innerHTML=h.length?h.slice().reverse().map(a=>'<div class="hrow"><span>'+esc(a.d.slice(5))+'</span><span class="hbar"><i style="width:'+(+a.s)+'%"></i></span><b>'+(+a.s)+'%</b><small>'+(+a.m)+' mistake'+(a.m==1?'':'s')+' · '+(+a.k)+' peeked'+(a.x?'':' · relaxed mode')+'</small></div>').join(''):'<p class="sample">No recitations yet. Your attempts will appear here.</p>'}
 
 /* microphone: Claude dictation inside Claude, browser speech recognition elsewhere */
-let engine=null,dict=null,rec=null,listening=false,finals=[],partial='',sess='';
+let engine=null,dict=null,rec=null,listening=false,finals=[],partial='',sess='',alts=new Set();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const setStatus=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
 const heardText=()=>finals.join(' ')+' '+partial;
 function micUI(on){listening=on;$('mic').classList.toggle('on',on);$('micLbl').textContent=on?'Stop':'Start reciting';renderText()}
-function startMic(){finals=[];partial='';sess='';resetSession();$('typed').value='';
+function startMic(){finals=[];partial='';sess='';alts=new Set();resetSession();$('typed').value='';
  if(engine==='claude'&&dict){let pr;try{pr=dict.start()}catch(x){setStatus('Voice isn’t available inside Claude. Open the public link in Safari or Chrome.',true);return}Promise.resolve(pr).catch(err=>{micUI(false);setStatus(err&&err.message==='not_granted'?'Microphone permission was declined.':'Voice isn’t available here. Open the public link in Safari or Chrome.',true)});micUI(true);setStatus('Listening. Recite from memory.');return}
- if(SR){try{rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
-  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';sess=t;partial=t;update(heardText(),true);if(res.cursor>=res.total)stopMic()};
+ if(SR){try{rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript+' ';for(let k=1;k<e.results[i].length;k++)Match.tokens(e.results[i][k].transcript).forEach(w=>alts.add(w))}sess=t;partial=t;update(heardText(),true);if(res.cursor>=res.total)stopMic()};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micUI(false);setStatus('Microphone blocked here. Open the public link, or use “Test without a microphone”.',true)}else{micUI(false);setStatus('Speech recognition error: '+e.error+'. On iPhone, check Settings → General → Keyboard → Enable Dictation, and that Siri is on.',true)}};
   rec.onstart=()=>setStatus('Listening in Arabic. Recite from memory.');
   rec.onend=()=>{if(sess){finals.push(sess);sess='';partial=''}if(listening){try{rec.start()}catch(x){setTimeout(()=>{try{listening&&rec&&rec.start()}catch(y){}},250)}}};
