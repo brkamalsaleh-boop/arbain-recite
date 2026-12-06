@@ -12,6 +12,7 @@
       .replace(/[^ء-يa-z0-9]/gi, '');
   }
   function tokens(text) {
+    text = String(text).replace(/\uFDFA/g, ' \u0635\u0644\u0649 \u0627\u0644\u0644\u0647 \u0639\u0644\u064A\u0647 \u0648\u0633\u0644\u0645 ').replace(/\uFDF2/g, ' \u0627\u0644\u0644\u0647 ');
     return strip(text).replace(/[،؛؟.,:;!?"'()«»\-–—]/g, ' ')
       .split(/\s+/).map(norm).filter(Boolean);
   }
@@ -23,9 +24,11 @@
       d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[m][n];
   }
+  function skel(w) { return w.charAt(0) + w.slice(1).replace(/[\u0627\u0648\u064A]/g, ''); }
   function same(h, e) {
     if (!h || !e) return false;
     if (h === e) return true;
+    if (h.length > 1 && e.length > 1 && skel(h) === skel(e) && skel(e).length >= 2) return true;
     if (h === 'و' + e || e === 'و' + h) return true;
     var L = Math.max(h.length, e.length);
     var r = 1 - lev(h, e) / L;
@@ -73,6 +76,7 @@
       if (i + 1 < n && same(h, E[i] + E[i + 1])) { done(i); done(i + 1); i += 2; j++; continue; }
       if (live && j === N - 1) break;
       if ((i > 0 && same(h, E[i - 1])) || (i > 1 && same(h, E[i - 2]))) { j++; continue; }
+      if (err[i] >= 2 && i + 1 < n && same(h, E[i + 1])) { st[i] = 'fixed'; i++; continue; }
       err[i]++; got[i] = got[i] ? got[i] + '، ' + h : h; j++;
     }
     if (!live) for (k = 0; k < n; k++) if (st[k] === 'pending') st[k] = err[k] ? 'wrong' : 'miss';

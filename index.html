@@ -42,9 +42,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 </style>
 <div class="wrap">
 <header class="top"><h1>Arbaʿīn Recite <span>الأربعون</span></h1><button id="homeBtn" class="ghost" hidden>All hadith</button></header>
-<p class="proto">Prototype · 5 of 42 hadith · Arabic text and notes to be checked by a qualified reviewer before release</p>
+<p class="proto">Prototype · 5 of 42 hadith · Arabic text and translation to be checked by a qualified reviewer before release</p>
 
-<section id="home"><div class="list" id="list"></div></section>
+<style>
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--lap);color:#fff;border-radius:16px;padding:20px;margin-top:18px}
+.ring{width:118px;height:118px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;letter-spacing:-.02em}
+.meter h2{font-size:22px;line-height:1.2;margin:0}
+.meter p{margin:4px 0 0;font-size:15px;opacity:.9}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stats span{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
+@media(max-width:420px){.meter{grid-template-columns:1fr;justify-items:start}}
+</style>
+<section id="home">
+<div class="meter"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#e8b54d" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 314.16"/></svg><b id="mPct">0%</b></div>
+<div><h2 id="mHead">Your Arbaʿīn journey starts here</h2><p id="mLine">0 of 42 hadith memorised</p><div class="stats" id="mStats"></div></div></div>
+<div class="list" id="list"></div>
+</section>
 
 <style>
 .hhead{margin:18px 0 4px}.hhead h2{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
@@ -88,9 +103,8 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--lap);height:44px}
 <label class="chk"><input type="checkbox" id="narr" checked> Narrator</label>
 <label class="chk"><input type="checkbox" id="tashkeel" checked> Tashkeel</label>
 <label class="chk"><input type="checkbox" id="showTr"> Translation</label>
-<label class="chk"><input type="checkbox" id="showCom"> Commentary</label>
 </div>
-<div class="page"><div><p class="ar" id="text"></p><p class="tr" id="trans" hidden></p><div class="com" id="com" hidden></div></div></div>
+<div class="page"><div><p class="ar" id="text"></p><p class="tr" id="trans" hidden></p></div></div>
 
 <div id="readCtl" class="row"><button class="ghost" id="listen">Listen</button></div>
 <div id="memCtl" hidden>
@@ -118,6 +132,9 @@ details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 textarea{width:100%;font:20px/1.8 Amiri,serif;direction:rtl;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:110px}
 .sample{font-size:13px;color:var(--mute)}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.hbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.hbar i{display:block;height:100%;background:var(--lap)}
+.hrow b{text-align:right;font-variant-numeric:tabular-nums}.hrow small{grid-column:1/-1;color:var(--mute);margin-top:-4px}
 </style>
 <div id="recCtl">
 <label class="chk"><input type="checkbox" id="strict" checked> Stop at mistakes: don't move on until the word is right</label>
@@ -128,6 +145,7 @@ textarea{width:100%;font:20px/1.8 Amiri,serif;direction:rtl;padding:10px;border:
 <p class="status" id="status">Checking which microphone engine is available…</p>
 <div class="legend"><span style="color:var(--ink)">Correct</span><span style="color:var(--red)">Mistake</span><span style="color:var(--lap)">Peeked</span><span style="color:var(--amb)">Missed</span></div>
 <div class="result" id="result" hidden><div class="score" id="score"></div><p id="r1"></p><p id="r2"></p><p id="r3"></p></div>
+<details id="histBox"><summary id="histSum">Your history</summary><div id="histList"></div></details>
 <details id="typeBox"><summary>Test without a microphone</summary>
 <p class="sample" id="sampleNote">Type or paste what you recited, then check it.</p>
 <textarea id="typed" dir="rtl" lang="ar"></textarea>
@@ -148,35 +166,30 @@ isn:'عَنْ أَمِيرِ الْمُؤْمِنِينَ أَبِي حَفْص�
 isnEn:'From the Commander of the Believers, Abū Ḥafṣ ʿUmar ibn al-Khaṭṭāb (may Allah be pleased with him), who said: I heard the Messenger of Allah ﷺ say:',
 ar:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ، وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوِ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ',
 en:'“Actions are only by intentions, and each person will have only what he intended. So whoever emigrated for Allah and His Messenger, his emigration is for Allah and His Messenger. And whoever emigrated for something of this world he wanted to gain, or a woman he wanted to marry, his emigration is for what he emigrated for.”',
-com:['Imam al-Nawawī opens the collection with it, as many scholars opened their books, to remind the reader to correct their intention first.','Imam Aḥmad counted it among three hadith on which Islam turns, and al-Shāfiʿī called it a third of knowledge.','Two people can make the same hijrah outwardly and receive completely different rewards. The intention decides.'],
 sample:'انما الاعمال بالنية بالنيات وانما لكل امرئ ما نوى فمن كانت هجرته الى الله ورسوله فهجرته الى الله ورسوله ومن كان كانت هجرته لدنيا يصيبها او امراة ينكحها فهجرته الى ما هاجر اليه'},
 {n:5,t:'Innovation in the religion is rejected',by:'ʿĀʾishah',src:'Bukhārī 2697 · Muslim 1718',
 isn:'عَنْ أُمِّ الْمُؤْمِنِينَ أُمِّ عَبْدِ اللَّهِ عَائِشَةَ رَضِيَ اللَّهُ عَنْهَا قَالَتْ: قَالَ رَسُولُ اللَّهِ '+SAW+':',
 isnEn:'From the Mother of the Believers, Umm ʿAbdillāh ʿĀʾishah (may Allah be pleased with her), who said: the Messenger of Allah ﷺ said:',
 ar:'مَنْ أَحْدَثَ فِي أَمْرِنَا هَذَا مَا لَيْسَ مِنْهُ فَهُوَ رَدٌّ',
 en:'“Whoever introduces into this matter of ours something that is not part of it, it is rejected.”',
-com:['Muslim also narrates: “Whoever does a deed that is not in line with our matter, it is rejected.”','Scholars pair it with Hadith 1: that one weighs the inner side of a deed (intention), this one weighs its outer form (following the Sunnah).','“Rejected” means not accepted by Allah, however good it looks.'],
 sample:'من احدث في امرنا هذا ما ليس فيه منه فهو رد'},
 {n:7,t:'The religion is sincere counsel',by:'Tamīm al-Dārī',src:'Muslim 55',
 isn:'عَنْ أَبِي رُقَيَّةَ تَمِيمِ بْنِ أَوْسٍ الدَّارِيِّ رَضِيَ اللَّهُ عَنْهُ أَنَّ النَّبِيَّ '+SAW+' قَالَ:',
 isnEn:'From Abū Ruqayyah Tamīm ibn Aws al-Dārī (may Allah be pleased with him), that the Prophet ﷺ said:',
 ar:'الدِّينُ النَّصِيحَةُ، قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ وَلِكِتَابِهِ وَلِرَسُولِهِ وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ',
 en:'“The religion is sincere counsel.” We said: “To whom?” He said: “To Allah, His Book, His Messenger, and to the leaders of the Muslims and their common people.”',
-com:['Naṣīḥah means wanting what is truly good for someone, and acting on it.','To Allah: sincere belief and worship. To His Book: believing in it, reciting it, acting on it. To His Messenger: loving and following his Sunnah.','To the leaders: supporting them in what is right and advising them well. To the common people: guiding them to their good and holding back harm.'],
 sample:'الدين النصيحه قلنا لمن قال لله ولرسوله ولكتابه ولرسوله ولائمه المسلمين وعامتهم'},
 {n:12,t:'Leaving what does not concern you',by:'Abū Hurayrah',src:'Tirmidhī 2317 · graded ḥasan by al-Nawawī',
 isn:'عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ '+SAW+':',
 isnEn:'From Abū Hurayrah (may Allah be pleased with him), who said: the Messenger of Allah ﷺ said:',
 ar:'مِنْ حُسْنِ إِسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ',
 en:'“Part of the excellence of a person’s Islam is his leaving what does not concern him.”',
-com:['What “does not concern you” is what brings no benefit to your religion or your life.','It covers speech, curiosity and time: idle talk, prying into others’ affairs, and wasted hours.'],
 sample:'من حسن اسلام الرجل المرء تركه ما لا يعنيه'},
 {n:13,t:'Love for your brother',by:'Anas ibn Mālik',src:'Bukhārī 13 · Muslim 45',
 isn:'عَنْ أَبِي حَمْزَةَ أَنَسِ بْنِ مَالِكٍ رَضِيَ اللَّهُ عَنْهُ خَادِمِ رَسُولِ اللَّهِ '+SAW+' عَنِ النَّبِيِّ '+SAW+' قَالَ:',
 isnEn:'From Abū Ḥamzah Anas ibn Mālik (may Allah be pleased with him), the servant of the Messenger of Allah ﷺ, from the Prophet ﷺ, who said:',
 ar:'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
 en:'“None of you truly believes until he loves for his brother what he loves for himself.”',
-com:['Scholars explain the negation as denying complete faith, not faith altogether.','It asks you to wish for others the good you wish for yourself, and to dislike for them what you dislike for yourself.'],
 sample:'لا يؤمن احدكم حتى يحب لاخيه ما يحبه يحب لنفسه'}];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -192,17 +205,22 @@ function badge(h){const p=P[h.n];if(!p)return'<span class="badge">New</span>';
  if(p.next&&p.next<=today())return'<span class="badge due">Review due</span>';
  if(p.passes>0)return'<span class="badge done">Best '+p.best+'%</span>';
  return'<span class="badge">Last '+p.last+'%</span>'}
-function renderList(){$('list').innerHTML=H.map(h=>'<button class="item" data-n="'+h.n+'"><span class="num">'+h.n+'</span><span><b>'+esc(h.t)+'</b><small>'+esc(h.by)+' · '+esc(h.src)+'</small></span>'+badge(h)+'</button>').join('')}
+function streak(){const days=new Set();Object.values(P).forEach(p=>(p.hist||[]).forEach(h=>days.add(h.d.slice(0,10))));let n=0;const d=new Date();if(!days.has(ymd(d)))d.setDate(d.getDate()-1);while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderMeter(){const mem=H.filter(h=>P[h.n]&&P[h.n].mem).length,started=H.filter(h=>P[h.n]&&!P[h.n].mem).length,due=H.filter(h=>P[h.n]&&P[h.n].next&&P[h.n].next<=today()).length;
+ const pct=Math.round(100*mem/42);$('mPct').textContent=pct+'%';$('ringArc').setAttribute('stroke-dasharray',(314.16*mem/42).toFixed(1)+' 314.16');
+ $('mHead').textContent=mem?'You’ve memorised '+pct+'% of the Arbaʿīn':(started?'Keep going, you’ve started':'Your Arbaʿīn journey starts here');
+ $('mLine').textContent=mem+' of 42 hadith memorised'+(started?' · '+started+' in progress':'');
+ const st=streak();$('mStats').innerHTML=(st?'<span>'+st+'-day streak</span>':'')+(due?'<span>'+due+' due for review</span>':'')+'<span>'+Object.values(P).reduce((a,p)=>a+(p.hist||[]).length,0)+' recitations</span>'}
+function renderList(){renderMeter();$('list').innerHTML=H.map(h=>'<button class="item" data-n="'+h.n+'"><span class="num">'+h.n+'</span><span><b>'+esc(h.t)+'</b><small>'+esc(h.by)+' · '+esc(h.src)+'</small></span>'+badge(h)+'</button>').join('')}
 function show(view){const st=view==='study';$('home').hidden=st;$('study').hidden=!st;$('homeBtn').hidden=!st;window.scrollTo(0,0)}
 
 function resetSession(){res=null;peeks=new Set();peekAllUsed=false;lastText='';memShown=0;$('result').hidden=true}
 function buildWords(){const iw=$('narr').checked?cur.isn.split(/\s+/):[];isnLen=iw.length;words=iw.concat(cur.ar.split(/\s+/))}
 function open(n){cur=H.find(h=>h.n==n)||H[0];
  $('title').textContent=cur.n+'. '+cur.t;$('meta').textContent='Narrated by '+cur.by+' · '+cur.src;
- $('com').innerHTML='<h3>Commentary</h3><ul>'+cur.com.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>';
  $('typed').value='';$('sampleNote').textContent='Type or paste what you recited, then check it.';
  try{if(location.hash!=='#hadith-'+cur.n)history.replaceState(null,'','#hadith-'+cur.n)}catch(e){}
- buildWords();resetSession();setMode(mode);show('study')}
+ buildWords();resetSession();setMode(mode);renderHist();show('study')}
 
 function renderText(){const tk=$('tashkeel').checked;
  $('text').innerHTML=words.map((w,i)=>{let c='w'+(i<isnLen?' isn':''),shown=tk?w:Match.strip(w);
@@ -210,7 +228,7 @@ function renderText(){const tk=$('tashkeel').checked;
   else if(mode==='rec'){const s=res?res.states[i]:'pending';
    if(s==='pending'){c+=peeks.has(i)?' hint':' hid';if(i===(res?res.cursor:0)&&listening)c+=' now'}else c+=' '+s}
   return'<span class="'+c+'" data-i="'+i+'"'+(res&&res.heard[i]?' title="Heard: '+esc(res.heard[i])+'"':'')+'>'+esc(shown)+'</span>'}).join(' ');
- $('trans').hidden=!$('showTr').checked;$('com').hidden=!$('showCom').checked;
+ $('trans').hidden=!$('showTr').checked;
  $('trans').innerHTML=($('narr').checked?'<i>'+esc(cur.isnEn)+'</i> ':'')+esc(cur.en)}
 function setMode(m){mode=m;['read','mem','rec'].forEach(k=>$('t-'+k).setAttribute('aria-selected',k===m));
  $('readCtl').hidden=m!=='read';$('memCtl').hidden=m!=='mem';$('recCtl').hidden=m!=='rec';
@@ -228,23 +246,25 @@ function finish(rec){$('result').hidden=false;$('score').textContent=res.score+'
  if(!rec){$('r3').textContent='Typed check only. Recite with the microphone to save progress.';return}
  const pass=res.score>=90&&!peekAllUsed;
  const p=P[cur.n]||{best:0,passes:0};p.last=res.score;p.best=Math.max(p.best||0,res.score);p.date=today();
- p.passes=pass?(p.passes||0)+1:0;const gap=pass?GAPS[Math.min(p.passes-1,GAPS.length-1)]:1;p.next=addDays(gap);P[cur.n]=p;save();
+ p.passes=pass?(p.passes||0)+1:0;if(pass)p.mem=true;const nw=new Date();p.hist=(p.hist||[]).concat([{d:ymd(nw)+' '+String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0'),s:res.score,m:mist,k:cnt('peeked'),x:$('strict').checked}]).slice(-60);const gap=pass?GAPS[Math.min(p.passes-1,GAPS.length-1)]:1;p.next=addDays(gap);P[cur.n]=p;save();
  $('r3').textContent=pass?'Memorised. Next review in '+gap+' day'+(gap>1?'s':'')+'.':(peekAllUsed?'You peeked at the whole hadith, so this does not count as memorised.':'Practise the red words, then try again.');
- renderList()}
+ renderList();renderHist()}
+function renderHist(){const h=(P[cur.n]&&P[cur.n].hist)||[];$('histSum').textContent='Your history ('+h.length+' recitation'+(h.length===1?'':'s')+')';
+ $('histList').innerHTML=h.length?h.slice().reverse().map(a=>'<div class="hrow"><span>'+esc(a.d.slice(5))+'</span><span class="hbar"><i style="width:'+(+a.s)+'%"></i></span><b>'+(+a.s)+'%</b><small>'+(+a.m)+' mistake'+(a.m==1?'':'s')+' · '+(+a.k)+' peeked'+(a.x?'':' · relaxed mode')+'</small></div>').join(''):'<p class="sample">No recitations yet. Your attempts will appear here.</p>'}
 
 /* microphone: Claude dictation inside Claude, browser speech recognition elsewhere */
-let engine=null,dict=null,rec=null,listening=false,finals=[],partial='';
+let engine=null,dict=null,rec=null,listening=false,finals=[],partial='',sess='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const setStatus=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
 const heardText=()=>finals.join(' ')+' '+partial;
 function micUI(on){listening=on;$('mic').classList.toggle('on',on);$('micLbl').textContent=on?'Stop':'Start reciting';renderText()}
-function startMic(){finals=[];partial='';resetSession();$('typed').value='';
+function startMic(){finals=[];partial='';sess='';resetSession();$('typed').value='';
  if(engine==='claude'&&dict){let pr;try{pr=dict.start()}catch(x){setStatus('Voice isn’t available inside Claude. Open the public link in Safari or Chrome.',true);return}Promise.resolve(pr).catch(err=>{micUI(false);setStatus(err&&err.message==='not_granted'?'Microphone permission was declined.':'Voice isn’t available here. Open the public link in Safari or Chrome.',true)});micUI(true);setStatus('Listening. Recite from memory.');return}
  if(SR){try{rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;
-  rec.onresult=e=>{partial='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finals.push(t);else partial+=t+' '}update(heardText(),true);if(res.cursor>=res.total)stopMic()};
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';sess=t;partial=t;update(heardText(),true);if(res.cursor>=res.total)stopMic()};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micUI(false);setStatus('Microphone blocked here. Open the public link, or use “Test without a microphone”.',true)}else{micUI(false);setStatus('Speech recognition error: '+e.error+'. On iPhone, check Settings → General → Keyboard → Enable Dictation, and that Siri is on.',true)}};
   rec.onstart=()=>setStatus('Listening in Arabic. Recite from memory.');
-  rec.onend=()=>{if(listening){try{rec.start()}catch(x){}}};
+  rec.onend=()=>{if(sess){finals.push(sess);sess='';partial=''}if(listening){try{rec.start()}catch(x){setTimeout(()=>{try{listening&&rec&&rec.start()}catch(y){}},250)}}};
   rec.start();micUI(true);setStatus('Starting the microphone…')}catch(x){micUI(false);setStatus('Could not start the microphone: '+(x&&x.message||x),true)}
   return}
  setStatus('This browser has no speech recognition. On iPhone open the link in Safari itself (not inside another app). On a computer use Chrome.',true)}
@@ -264,12 +284,12 @@ function rerun(){if(res)update(lastText,lastLive,false);else renderText()}
 $('mic').onclick=()=>{try{listening?stopMic():startMic()}catch(x){setStatus('Error: '+(x&&x.message||x),true)}};
 window.addEventListener('error',e=>setStatus('Script error: '+e.message,true));
 $('diag').textContent='Diagnostics: speech recognition '+(SR?'available':'NOT available')+' · secure page '+(window.isSecureContext?'yes':'no')+' · '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,140);
-$('peekWord').onclick=()=>{const i=res?res.cursor:0;if(i<words.length){peeks.add(i);rerun()}};
+$('peekWord').onclick=()=>{let i=res?res.cursor:0;while(i<words.length&&peeks.has(i))i++;if(i<words.length){peeks.add(i);rerun()}};
 $('memToggle').onclick=()=>{memHidden=!memHidden;memShown=0;$('memToggle').textContent=memHidden?'Show text':'Hide text';renderText()};
 $('memPeek').onclick=()=>{if(!memHidden){memHidden=true;memShown=0;$('memToggle').textContent='Show text'}if(memShown<words.length)memShown++;renderText()};
 $('strict').onchange=()=>{if(res)update(lastText,lastLive,false)};
 $('narr').onchange=()=>{buildWords();resetSession();renderText()};
-['tashkeel','showTr','showCom'].forEach(id=>$(id).onchange=renderText);
+['tashkeel','showTr'].forEach(id=>$(id).onchange=renderText);
 $('text').onclick=e=>{const s=e.target.closest('.w');if(!s)return;const i=+s.dataset.i;
  if(mode==='rec'&&res&&res.heard[i])setStatus('You said “'+res.heard[i]+'” here.')};
 $('t-read').onclick=()=>setMode('read');$('t-mem').onclick=()=>setMode('mem');$('t-rec').onclick=()=>setMode('rec');
