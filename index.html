@@ -299,7 +299,7 @@ function startAzure(){const S=window.SpeechSDK,c=azCfg();try{
  words.map(w=>Match.strip(w)).join(' ').split(/[،؛:؟.]/).map(x=>x.trim()).filter(x=>x.split(' ').length>1).forEach(x=>pl.addPhrase(x));
  az.recognizing=(s,e)=>{partial=e.result.text||'';update(heardText(),true);if(res&&res.cursor>=res.total)stopMic()};
  az.recognized=(s,e)=>{if(e.result.reason===S.ResultReason.RecognizedSpeech&&e.result.text){finals.push(e.result.text)}partial='';if(listening){update(heardText(),true);if(res&&res.cursor>=res.total)stopMic()}};
- az.canceled=(s,e)=>{if(e.reason===S.CancellationReason.Error){micUI(false);az=null;setStatus('Azure error: '+(e.errorDetails||'unknown')+'. Check the key and region.',true)}};
+ az.canceled=(s,e)=>{if(e.reason===S.CancellationReason.Error){micUI(false);az=null;const c2=azCfg();setStatus('Checking what went wrong…',true);azTest(c2.key,c2.region).then(t=>setStatus(t==='ok'?'The key works, but the live connection was blocked ('+(e.errorDetails||'unknown')+'). Try Chrome on your Mac, or check this site is excluded from Lockdown Mode.':t+' Open “Voice engine” and save the key again.',true))}};
  micUI(true);setStatus('Connecting to Azure…');
  az.startContinuousRecognitionAsync(()=>{if(az&&listening)setStatus('Listening (Azure). Recite from memory.')},err=>{micUI(false);az=null;setStatus('Could not start Azure: '+err,true)})
  }catch(x){micUI(false);az=null;setStatus('Could not start Azure: '+(x&&x.message||x),true)}}
@@ -310,8 +310,13 @@ function loadAzure(){const c=azCfg();if(!c){azOn=false;$('engNote').textContent=
  if(window.SpeechSDK)return go();
  const sc=document.createElement('script');sc.src='azure-speech-sdk.js';
  sc.onload=go;sc.onerror=()=>{azOn=false;$('engNote').textContent='Could not load Azure. Check your connection.'};document.head.appendChild(sc)}
-$('azSave').onclick=()=>{const key=$('azKey').value.trim(),region=$('azRegion').value.trim().toLowerCase().replace(/\s+/g,'');if(!key||!region){$('engNote').textContent='Enter both the key and the region.';return}
- try{localStorage.setItem('arbain-azure',JSON.stringify({key,region}))}catch(x){}$('azKey').value='';loadAzure()};
+async function azTest(key,region){try{const r=await fetch('https://'+region+'.api.cognitive.microsoft.com/sts/v1.0/issueToken',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key}});
+ if(r.ok)return'ok';if(r.status===401)return'This key was rejected. It may be wrong, regenerated, or from a resource in a different region than “'+region+'”.';if(r.status===403)return'Azure refused the key (403). The resource may still be setting up: wait 10 minutes and try again.';return'Azure answered with error '+r.status+'.'}
+ catch(x){return'Could not reach Azure in region “'+region+'”. Check the region name exactly as shown on the Keys and Endpoint page (for example australiaeast), and that this site is excluded from Lockdown Mode.'}}
+$('azSave').onclick=async()=>{const key=$('azKey').value.trim(),region=$('azRegion').value.trim().toLowerCase().replace(/\s+/g,'');if(!key||!region){$('engNote').textContent='Enter both the key and the region.';return}
+ $('engNote').textContent='Checking the key with Azure…';const t=await azTest(key,region);
+ if(t!=='ok'){$('engNote').textContent=t;$('engNote').style.color='var(--red)';return}
+ $('engNote').style.color='';try{localStorage.setItem('arbain-azure',JSON.stringify({key,region}))}catch(x){}$('azKey').value='';loadAzure()};
 $('azClear').onclick=()=>{try{localStorage.removeItem('arbain-azure')}catch(x){}azOn=false;loadAzure();setStatus(SR?'Ready. Tap Start and recite in Arabic.':'This browser has no speech recognition.')};
 function rerun(){if(res)update(lastText,lastLive,false);else renderText()}
 $('mic').onclick=()=>{try{listening?stopMic():startMic()}catch(x){setStatus('Error: '+(x&&x.message||x),true)}};
