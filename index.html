@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arbaʿīn Recite</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
    PICTURE the hadith itself, set large, words lighting up as you recite
    COLOUR white paper, lapis #1d3d8f, gold #b07d1e, mistake red #c23a2b, missed amber
    TYPE Amiri for Arabic + Instrument Sans
-   LAYOUT one column up to 760px; text panel first, controls under it */
+   LAYOUT one column up to 760px; text first, controls under it, fixed bar to move between hadith */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1424);--ink:light-dark(#15161a,#eceef4);--mute:light-dark(#5d6170,#9aa1b5);--lap:light-dark(#1d3d8f,#8fb0ff);--gold:light-dark(#b07d1e,#d9aa4f);--red:light-dark(#c23a2b,#ff7a69);--amb:light-dark(#a86a00,#ffbf5a);--panel:light-dark(#f4f6fb,#151d33);--line:light-dark(#d9deea,#2a3555)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -20,8 +20,8 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
 [hidden]{display:none!important}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:760px;margin:0 auto;padding:20px max(16px,4vw) 48px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(16px,4vw) 110px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -31,52 +31,51 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .top h1{font-size:28px;line-height:1.05;letter-spacing:-.02em;margin:0;color:var(--lap)}
 .top h1 span{font-family:Amiri,serif;font-weight:400;margin-inline-start:8px;color:var(--gold)}
 .proto{font-size:13px;color:var(--mute);margin:8px 0 0}
-.list{display:grid;gap:10px;margin-top:18px}
-.item{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);min-height:64px}
-.num{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--gold);font-weight:700;color:var(--lap)}
-.item b{display:block}.item small{color:var(--mute)}
-.badge{margin-inline-start:auto;flex:none;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
-.badge.done{color:var(--lap);border-color:var(--lap)}.badge.due{color:var(--amb);border-color:var(--amb)}
-.ghost{white-space:nowrap;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
-.ghost[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
-</style>
-<div class="wrap">
-<header class="top"><h1>Arbaʿīn Recite <span>الأربعون</span></h1><button id="homeBtn" class="ghost" hidden>All hadith</button></header>
-<p class="proto">Prototype · 5 of 42 hadith · Arabic text and translation to be checked by a qualified reviewer before release</p>
-
-<style>
 .meter{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--lap);color:#fff;border-radius:16px;padding:20px;margin-top:18px}
 .ring{width:118px;height:118px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;letter-spacing:-.02em}
 .meter h2{font-size:22px;line-height:1.2;margin:0}
-.meter p{margin:4px 0 0;font-size:15px;opacity:.9}
+.meter p{margin:4px 0 0;font-size:15px;opacity:.92}
 .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .stats span{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.cont{display:block;margin-top:12px;background:#fff;color:#1d3d8f;border:0;border-radius:10px;padding:10px 16px;font-weight:700;min-height:44px}
 @media(max-width:420px){.meter{grid-template-columns:1fr;justify-items:start}}
+.list{display:grid;gap:8px;margin-top:16px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);min-height:60px}
+.num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--gold);font-weight:700;color:var(--lap);font-size:15px}
+.num.done{background:var(--lap);color:var(--bg);border-color:var(--lap)}
+.item b{display:block;font-size:15px;line-height:1.3}.item small{color:var(--mute);font-size:13px}
+.pbar{display:block;height:5px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--lap)}
+.badge{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--bg);border:1px solid var(--line)}
+.badge.done{color:var(--lap);border-color:var(--lap)}.badge.due{color:var(--amb);border-color:var(--amb)}
+.ghost{white-space:nowrap;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
 </style>
+<div class="wrap">
+<header class="top"><h1>Arbaʿīn Recite <span>الأربعون</span></h1></header>
+<p class="proto">Test version · English translation pending scholarly review</p>
+
 <section id="home">
 <div class="meter"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="#e8b54d" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 314.16"/></svg><b id="mPct">0%</b></div>
-<div><h2 id="mHead">Your Arbaʿīn journey starts here</h2><p id="mLine">0 of 42 hadith memorised</p><div class="stats" id="mStats"></div></div></div>
+<div><h2 id="mHead">Your Arbaʿīn journey starts here</h2><p id="mLine">0 of 42 hadith memorised</p><div class="stats" id="mStats"></div><button class="cont" id="contBtn">Start with Hadith 1</button></div></div>
 <div class="list" id="list"></div>
 </section>
 
 <style>
-.hhead{margin:18px 0 4px}.hhead h2{font-size:32px;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.hhead{margin:18px 0 4px}.hhead h2{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
 .meta{color:var(--mute);font-size:14px;margin:4px 0 0}
 .tabs{display:flex;gap:6px;margin:16px 0 10px;background:var(--panel);padding:4px;border-radius:12px;border:1px solid var(--line)}
 .tabs button{flex:1;border:0;background:none;color:var(--ink);padding:10px;border-radius:9px;min-height:44px;font-weight:600}
 .tabs button[aria-selected=true]{background:var(--lap);color:var(--bg)}
-.opts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:0 16px;margin-bottom:10px}
 .chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
 .chk input{width:20px;height:20px;accent-color:var(--lap)}
 .page{border:2px solid var(--lap);border-radius:6px;padding:6px}
 .page>div{border:1px solid var(--gold);border-radius:3px;padding:clamp(16px,4vw,28px)}
-.ar{direction:rtl;font-family:Amiri,serif;font-size:clamp(24px,5.4vw,31px);line-height:2.15;text-align:right;margin:0}
+.ar{direction:rtl;font-family:Amiri,serif;font-size:clamp(23px,5.2vw,30px);line-height:2.15;text-align:right;margin:0}
 .w{display:inline-block;padding:0 2px;border-radius:4px;transition:color .25s,background .25s}
 .w.isn{opacity:.85}
-.w.hid{color:transparent;border-bottom:2px dotted var(--line);cursor:pointer;user-select:none}
-.w.pend{color:var(--mute)}
+.w.hid{color:transparent;border-bottom:2px dotted var(--line);user-select:none}
 .w.ok{color:var(--ink)}
 .w.wrong,.w.fixed{color:var(--red);text-decoration:underline wavy var(--red);text-underline-offset:8px}
 .w.miss{color:var(--amb);background:color-mix(in srgb,var(--amb) 14%,transparent)}
@@ -85,32 +84,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .w.now{box-shadow:0 3px 0 var(--gold)}
 .tr{font-size:16px;border-top:1px solid var(--line);margin:16px 0 0;padding-top:12px}
 .tr i{color:var(--mute);font-style:normal}
-.com{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:15px}
-.com h3{font-size:15px;margin:0 0 6px;color:var(--gold)}
-.com ul{margin:0;padding-inline-start:20px}.com li{margin:4px 0}
+.srcAr{direction:rtl;font-family:Amiri,serif;color:var(--mute);font-size:17px;margin:12px 0 0;text-align:right}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-input[type=range]{flex:1;min-width:160px;accent-color:var(--lap);height:44px}
-.note{font-size:14px;color:var(--mute);margin:8px 0 0}
 </style>
 <section id="study" hidden>
 <div class="hhead"><h2 id="title"></h2><p class="meta" id="meta"></p></div>
 <div class="tabs" role="tablist">
 <button role="tab" id="t-read" aria-selected="false">Read</button>
-<button role="tab" id="t-mem" aria-selected="false">Memorise</button>
-<button role="tab" id="t-rec" aria-selected="true">Recite</button>
+<button role="tab" id="t-mem" aria-selected="true">Memorise</button>
 </div>
 <div class="opts">
 <label class="chk"><input type="checkbox" id="narr" checked> Narrator</label>
 <label class="chk"><input type="checkbox" id="tashkeel" checked> Tashkeel</label>
 <label class="chk"><input type="checkbox" id="showTr"> Translation</label>
 </div>
-<div class="page"><div><p class="ar" id="text"></p><p class="tr" id="trans" hidden></p></div></div>
+<div class="page"><div><p class="ar" id="text"></p><p class="srcAr" id="srcAr"></p><p class="tr" id="trans" hidden></p></div></div>
 
 <div id="readCtl" class="row"><button class="ghost" id="listen">Listen</button></div>
-<div id="memCtl" hidden>
-<div class="row"><button class="ghost" id="memToggle">Show text</button><button class="ghost" id="memPeek">Peek next word</button></div>
-<p class="note">Recite from memory. Peek one word at a time when you get stuck.</p>
-</div>
 
 <style>
 .recbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
@@ -121,9 +111,8 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--lap);height:44px}
 .mic.on i{animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--bg) 30%,transparent)}}
 .heard{font:18px/1.6 Amiri,serif;color:var(--mute);margin:10px 0 0;min-height:1.6em;text-align:right}
-.status{font-size:15px;color:var(--mute);margin:10px 0 0}
+.status{font-size:15px;color:var(--mute);margin:6px 0 0}
 .status.err{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid var(--red);border-radius:10px;padding:10px 12px;font-weight:600}
-.diag{font-size:13px;color:var(--mute);margin-top:24px}
 .result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
 .score{grid-row:span 3;font-size:clamp(44px,10vw,64px);font-weight:700;line-height:1;color:var(--lap)}
 .result p{margin:0;font-size:15px}
@@ -131,75 +120,58 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--lap);height:44px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;background:currentColor}
 details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-textarea{width:100%;font:20px/1.8 Amiri,serif;direction:rtl;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:110px}
-.sample{font-size:13px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+.field{flex:1;font:16px inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
 .hbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.hbar i{display:block;height:100%;background:var(--lap)}
 .hrow b{text-align:right;font-variant-numeric:tabular-nums}.hrow small{grid-column:1/-1;color:var(--mute);margin-top:-4px}
 </style>
-<div id="recCtl">
+<div id="memCtl">
 <label class="chk"><input type="checkbox" id="strict" checked> Stop at mistakes: don't move on until the word is right</label>
 <div class="recbar">
 <button class="mic" id="mic"><i></i><span id="micLbl">Start reciting</span></button>
 <button class="ghost" id="peekWord">Peek next word</button>
 </div>
 <p class="heard" id="heardLine" dir="rtl" lang="ar"></p>
-<p class="status" id="status">Checking which microphone engine is available…</p>
+<p class="status" id="status"></p>
 <div class="legend"><span style="color:var(--ink)">Correct</span><span style="color:var(--red)">Mistake</span><span style="color:var(--lap)">Peeked</span><span style="color:var(--amb)">Missed</span></div>
 <div class="result" id="result" hidden><div class="score" id="score"></div><p id="r1"></p><p id="r2"></p><p id="r3"></p></div>
-<details id="engBox"><summary>Voice engine</summary>
-<p class="sample">Azure Speech gives live, more accurate Arabic recognition. Its free tier covers 5 hours of recitation a month. Your key is saved only in this browser on this device.</p>
-<div class="row"><label class="chk" style="flex:1 1 100%">Key <input id="azKey" type="password" autocomplete="off" style="flex:1;font:16px inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label>
-<label class="chk">Region <input id="azRegion" value="australiaeast" autocomplete="off" style="width:11em;font:16px inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label></div>
-<div class="row"><button class="ghost" id="azSave">Use Azure</button><button class="ghost" id="azClear">Use phone's built-in recognition</button></div>
-<p class="sample" id="engNote"></p>
-</details>
 <details id="histBox"><summary id="histSum">Your history</summary><div id="histList"></div></details>
-<details id="typeBox"><summary>Test without a microphone</summary>
-<p class="sample" id="sampleNote">Type or paste what you recited, then check it.</p>
-<textarea id="typed" dir="rtl" lang="ar"></textarea>
-<div class="row"><button class="ghost" id="checkTyped">Check this text</button><button class="ghost" id="sampleBtn">Load a sample with mistakes</button></div>
+<details id="engBox"><summary>Voice engine</summary>
+<div id="engForm">
+<p class="small">Azure Speech gives live, more accurate Arabic recognition. Your key is saved only in this browser on this device.</p>
+<div class="row"><label class="chk" style="flex:1 1 100%">Key <input id="azKey" class="field" type="password" autocomplete="off"></label>
+<label class="chk">Region <input id="azRegion" class="field" value="australiaeast" autocomplete="off" style="width:11em;flex:none"></label></div>
+<div class="row"><button class="ghost" id="azSave">Use Azure</button><button class="ghost" id="azClear">Use phone's built-in recognition</button></div>
+</div>
+<p class="small" id="engNote"></p>
+<div id="shareBox" hidden>
+<p class="small">Invite friends to test with your Azure key, without them typing anything. Anyone with the link can use your free monthly allowance, so only send it to people you trust. To cancel every invite, regenerate the key in Azure.</p>
+<div class="row"><button class="ghost" id="shareBtn">Share invite link</button></div>
+<input id="shareOut" class="field" readonly hidden style="width:100%;margin-top:10px">
+</div>
 </details>
 </div>
-<p class="diag" id="diag"></p>
+<p class="small" id="diag" style="margin-top:20px"></p>
 </section>
 </div>
 
+<style>
+.navbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,4vw) calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:5}
+.navbar button{flex:1;max-width:240px;min-height:48px;border-radius:12px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.navbar button.go{background:var(--lap);border-color:var(--lap);color:var(--bg)}
+</style>
+<nav class="navbar" id="navbar" hidden>
+<button id="prevBtn">Previous</button>
+<button id="homeBtn">All hadith</button>
+<button id="nextBtn" class="go">Next hadith</button>
+</nav>
+
 <script src="match.js"></script>
+<script src="hadith.js"></script>
 <script>
 {
-const SAW='صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ';
-const H=[
-{n:1,t:'Actions are by intentions',by:'ʿUmar ibn al-Khaṭṭāb',src:'Bukhārī 1 · Muslim 1907',
-isn:'عَنْ أَمِيرِ الْمُؤْمِنِينَ أَبِي حَفْصٍ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ قَالَ: سَمِعْتُ رَسُولَ اللَّهِ '+SAW+' يَقُولُ:',
-isnEn:'From the Commander of the Believers, Abū Ḥafṣ ʿUmar ibn al-Khaṭṭāb (may Allah be pleased with him), who said: I heard the Messenger of Allah ﷺ say:',
-ar:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى، فَمَنْ كَانَتْ هِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ فَهِجْرَتُهُ إِلَى اللَّهِ وَرَسُولِهِ، وَمَنْ كَانَتْ هِجْرَتُهُ لِدُنْيَا يُصِيبُهَا أَوِ امْرَأَةٍ يَنْكِحُهَا فَهِجْرَتُهُ إِلَى مَا هَاجَرَ إِلَيْهِ',
-en:'“Actions are only by intentions, and each person will have only what he intended. So whoever emigrated for Allah and His Messenger, his emigration is for Allah and His Messenger. And whoever emigrated for something of this world he wanted to gain, or a woman he wanted to marry, his emigration is for what he emigrated for.”',
-sample:'انما الاعمال بالنية بالنيات وانما لكل امرئ ما نوى فمن كانت هجرته الى الله ورسوله فهجرته الى الله ورسوله ومن كان كانت هجرته لدنيا يصيبها او امراة ينكحها فهجرته الى ما هاجر اليه'},
-{n:5,t:'Innovation in the religion is rejected',by:'ʿĀʾishah',src:'Bukhārī 2697 · Muslim 1718',
-isn:'عَنْ أُمِّ الْمُؤْمِنِينَ أُمِّ عَبْدِ اللَّهِ عَائِشَةَ رَضِيَ اللَّهُ عَنْهَا قَالَتْ: قَالَ رَسُولُ اللَّهِ '+SAW+':',
-isnEn:'From the Mother of the Believers, Umm ʿAbdillāh ʿĀʾishah (may Allah be pleased with her), who said: the Messenger of Allah ﷺ said:',
-ar:'مَنْ أَحْدَثَ فِي أَمْرِنَا هَذَا مَا لَيْسَ مِنْهُ فَهُوَ رَدٌّ',
-en:'“Whoever introduces into this matter of ours something that is not part of it, it is rejected.”',
-sample:'من احدث في امرنا هذا ما ليس فيه منه فهو رد'},
-{n:7,t:'The religion is sincere counsel',by:'Tamīm al-Dārī',src:'Muslim 55',
-isn:'عَنْ أَبِي رُقَيَّةَ تَمِيمِ بْنِ أَوْسٍ الدَّارِيِّ رَضِيَ اللَّهُ عَنْهُ أَنَّ النَّبِيَّ '+SAW+' قَالَ:',
-isnEn:'From Abū Ruqayyah Tamīm ibn Aws al-Dārī (may Allah be pleased with him), that the Prophet ﷺ said:',
-ar:'الدِّينُ النَّصِيحَةُ، قُلْنَا: لِمَنْ؟ قَالَ: لِلَّهِ وَلِكِتَابِهِ وَلِرَسُولِهِ وَلِأَئِمَّةِ الْمُسْلِمِينَ وَعَامَّتِهِمْ',
-en:'“The religion is sincere counsel.” We said: “To whom?” He said: “To Allah, His Book, His Messenger, and to the leaders of the Muslims and their common people.”',
-sample:'الدين النصيحه قلنا لمن قال لله ولرسوله ولكتابه ولرسوله ولائمه المسلمين وعامتهم'},
-{n:12,t:'Leaving what does not concern you',by:'Abū Hurayrah',src:'Tirmidhī 2317 · graded ḥasan by al-Nawawī',
-isn:'عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ '+SAW+':',
-isnEn:'From Abū Hurayrah (may Allah be pleased with him), who said: the Messenger of Allah ﷺ said:',
-ar:'مِنْ حُسْنِ إِسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ',
-en:'“Part of the excellence of a person’s Islam is his leaving what does not concern him.”',
-sample:'من حسن اسلام الرجل المرء تركه ما لا يعنيه'},
-{n:13,t:'Love for your brother',by:'Anas ibn Mālik',src:'Bukhārī 13 · Muslim 45',
-isn:'عَنْ أَبِي حَمْزَةَ أَنَسِ بْنِ مَالِكٍ رَضِيَ اللَّهُ عَنْهُ خَادِمِ رَسُولِ اللَّهِ '+SAW+' عَنِ النَّبِيِّ '+SAW+' قَالَ:',
-isnEn:'From Abū Ḥamzah Anas ibn Mālik (may Allah be pleased with him), the servant of the Messenger of Allah ﷺ, from the Prophet ﷺ, who said:',
-ar:'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
-en:'“None of you truly believes until he loves for his brother what he loves for himself.”',
-sample:'لا يؤمن احدكم حتى يحب لاخيه ما يحبه يحب لنفسه'}];
+const H=window.HADITH;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};try{P=JSON.parse(localStorage.getItem('arbain-progress')||'{}')}catch(e){P={}}
@@ -208,136 +180,139 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const today=()=>ymd(new Date());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const GAPS=[1,3,7,14,30];
-let cur=H[0],mode='rec',words=[],isnLen=0,res=null,peeks=new Set(),peekAllUsed=false,lastText='',lastLive=true,memHidden=true,memShown=0;
+let cur=H[0],mode='mem',words=[],isnLen=0,res=null,peeks=new Set(),lastText='',lastLive=true;
+const setStatus=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
 
-function badge(h){const p=P[h.n];if(!p)return'<span class="badge">New</span>';
- if(p.next&&p.next<=today())return'<span class="badge due">Review due</span>';
- if(p.passes>0)return'<span class="badge done">Best '+p.best+'%</span>';
- return'<span class="badge">Last '+p.last+'%</span>'}
+/* invite links: #invite-<data> stores a friend's voice settings once */
+function takeInvite(){const m=/^#invite-([A-Za-z0-9_-]+)$/.exec(location.hash);if(!m)return false;try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(c&&c.key&&c.region){c.invited=true;localStorage.setItem('arbain-azure',JSON.stringify(c))}}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}return true}
+takeInvite();
+
+/* home */
 function streak(){const days=new Set();Object.values(P).forEach(p=>(p.hist||[]).forEach(h=>days.add(h.d.slice(0,10))));let n=0;const d=new Date();if(!days.has(ymd(d)))d.setDate(d.getDate()-1);while(days.has(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
-function renderMeter(){const mem=H.filter(h=>P[h.n]&&P[h.n].mem).length,started=H.filter(h=>P[h.n]&&!P[h.n].mem).length,due=H.filter(h=>P[h.n]&&P[h.n].next&&P[h.n].next<=today()).length;
- const pct=Math.round(100*mem/42);$('mPct').textContent=pct+'%';$('ringArc').setAttribute('stroke-dasharray',(314.16*mem/42).toFixed(1)+' 314.16');
+function nextUp(){return H.find(h=>P[h.n]&&P[h.n].next&&P[h.n].next<=today())||H.find(h=>!(P[h.n]&&P[h.n].mem))||H[0]}
+function renderHome(){const mem=H.filter(h=>P[h.n]&&P[h.n].mem).length,started=H.filter(h=>P[h.n]&&!P[h.n].mem).length,due=H.filter(h=>P[h.n]&&P[h.n].next&&P[h.n].next<=today()).length;
+ const pct=Math.round(100*mem/H.length);$('mPct').textContent=pct+'%';$('ringArc').setAttribute('stroke-dasharray',(314.16*mem/H.length).toFixed(1)+' 314.16');
  $('mHead').textContent=mem?'You’ve memorised '+pct+'% of the Arbaʿīn':(started?'Keep going, you’ve started':'Your Arbaʿīn journey starts here');
- $('mLine').textContent=mem+' of 42 hadith memorised'+(started?' · '+started+' in progress':'');
- const st=streak();$('mStats').innerHTML=(st?'<span>'+st+'-day streak</span>':'')+(due?'<span>'+due+' due for review</span>':'')+'<span>'+Object.values(P).reduce((a,p)=>a+(p.hist||[]).length,0)+' recitations</span>'}
-function renderList(){renderMeter();$('list').innerHTML=H.map(h=>'<button class="item" data-n="'+h.n+'"><span class="num">'+h.n+'</span><span><b>'+esc(h.t)+'</b><small>'+esc(h.by)+' · '+esc(h.src)+'</small></span>'+badge(h)+'</button>').join('')}
-function show(view){const st=view==='study';$('home').hidden=st;$('study').hidden=!st;$('homeBtn').hidden=!st;window.scrollTo(0,0)}
+ $('mLine').textContent=mem+' of '+H.length+' hadith memorised'+(started?' · '+started+' in progress':'');
+ const st=streak(),rc=Object.values(P).reduce((a,p)=>a+(p.hist||[]).length,0);
+ $('mStats').innerHTML=(st?'<span>'+st+'-day streak</span>':'')+(due?'<span>'+due+' due for review</span>':'')+(rc?'<span>'+rc+' recitations</span>':'');
+ const nx=nextUp(),isDue=P[nx.n]&&P[nx.n].next&&P[nx.n].next<=today()&&P[nx.n].mem;
+ $('contBtn').textContent=(isDue?'Review':(P[nx.n]?'Continue':'Start with'))+' Hadith '+nx.n;$('contBtn').dataset.n=nx.n;
+ $('list').innerHTML=H.map(h=>{const p=P[h.n],best=p?p.best||0:0;
+  let b='';if(p&&p.next&&p.next<=today()&&p.mem)b='<span class="badge due">Review</span>';else if(p&&p.mem)b='<span class="badge done">Memorised</span>';else if(p)b='<span class="badge">'+best+'%</span>';
+  return'<button class="item" data-n="'+h.n+'"><span class="num'+(p&&p.mem?' done':'')+'">'+h.n+'</span><span><b>'+esc(h.t)+'</b><small>'+esc(h.by)+'</small>'+(p?'<span class="pbar"><i style="width:'+best+'%"></i></span>':'')+'</span>'+b+'</button>'}).join('')}
 
-function resetSession(){res=null;peeks=new Set();peekAllUsed=false;lastText='';memShown=0;$('result').hidden=true}
-function buildWords(){const iw=$('narr').checked?cur.isn.split(/\s+/):[];isnLen=iw.length;words=iw.concat(cur.ar.split(/\s+/))}
-function open(n){cur=H.find(h=>h.n==n)||H[0];
- $('title').textContent=cur.n+'. '+cur.t;$('meta').textContent='Narrated by '+cur.by+' · '+cur.src;
- $('typed').value='';$('sampleNote').textContent='Type or paste what you recited, then check it.';
+function show(view){const st=view==='study';$('home').hidden=st;$('study').hidden=!st;$('navbar').hidden=!st;if(!st)renderHome();window.scrollTo(0,0)}
+
+/* study */
+function resetSession(){res=null;peeks=new Set();lastText='';$('result').hidden=true;$('heardLine').textContent=''}
+function buildWords(){const iw=$('narr').checked?cur.isn.split(/\s+/).filter(Boolean):[];isnLen=iw.length;words=iw.concat(cur.ar.split(/\s+/).filter(Boolean))}
+function open(n){if(listening)stopMic();cur=H.find(h=>h.n==n)||H[0];
+ $('title').textContent=cur.n+'. '+cur.t;$('meta').textContent='Narrated by '+cur.by+' · '+cur.src;$('srcAr').textContent=cur.srcAr;
+ const i=H.indexOf(cur);$('prevBtn').disabled=i===0;$('nextBtn').textContent=i===H.length-1?'Finish':'Next hadith';
  try{if(location.hash!=='#hadith-'+cur.n)history.replaceState(null,'','#hadith-'+cur.n)}catch(e){}
  buildWords();resetSession();setMode(mode);renderHist();show('study')}
-
 function renderText(){const tk=$('tashkeel').checked;
  $('text').innerHTML=words.map((w,i)=>{let c='w'+(i<isnLen?' isn':''),shown=tk?w:Match.strip(w);
-  if(mode==='mem'){if(memHidden&&i>=memShown)c+=' hid'}
-  else if(mode==='rec'){const s=res?res.states[i]:'pending';
+  if(mode==='mem'){const s=res?res.states[i]:'pending';
    if(s==='pending'){c+=peeks.has(i)?' hint':' hid';if(i===(res?res.cursor:0)&&listening)c+=' now'}else c+=' '+s}
   return'<span class="'+c+'" data-i="'+i+'"'+(res&&res.heard[i]?' title="Heard: '+esc(res.heard[i])+'"':'')+'>'+esc(shown)+'</span>'}).join(' ');
- $('trans').hidden=!$('showTr').checked;
- $('trans').innerHTML=($('narr').checked?'<i>'+esc(cur.isnEn)+'</i> ':'')+esc(cur.en)}
-function setMode(m){mode=m;['read','mem','rec'].forEach(k=>$('t-'+k).setAttribute('aria-selected',k===m));
- $('readCtl').hidden=m!=='read';$('memCtl').hidden=m!=='mem';$('recCtl').hidden=m!=='rec';
- if(m!=='rec'&&listening)stopMic();peeks=new Set();memShown=0;$('memToggle').textContent=memHidden?'Show text':'Hide text';renderText()}
+ $('trans').hidden=!$('showTr').checked;$('trans').innerHTML=($('narr').checked?'<i>Narrated by '+esc(cur.by)+'.</i> ':'')+esc(cur.en)}
+function setMode(m){mode=m;$('t-read').setAttribute('aria-selected',m==='read');$('t-mem').setAttribute('aria-selected',m==='mem');
+ $('readCtl').hidden=m!=='read';$('memCtl').hidden=m!=='mem';$('srcAr').hidden=m!=='read';
+ if(m!=='mem'&&listening)stopMic();renderText()}
 
-function runAlign(text,live){const strict=$('strict').checked;
- return strict?Match.alignStrict(words,text,live,peeks,alts):Match.align(words,text,live,alts)}
-function update(text,live,rec){lastText=text;lastLive=live;if(listening){const t=String(text).trim().split(/\s+/);$('heardLine').textContent=t.length>1||t[0]?'يُسمع: '+t.slice(-10).join(' '):''}res=runAlign(text,live);
- if(!$('strict').checked)res.states=res.states.map((s,i)=>s==='ok'&&peeks.has(i)?'peeked':s);
+function runAlign(text,live){return $('strict').checked?Match.alignStrict(words,text,live,peeks,alts):Match.align(words,text,live,alts)}
+function update(text,live,rec){lastText=text;lastLive=live;
+ if(listening){const t=String(text).trim().split(/\s+/);$('heardLine').textContent=t[0]?'يُسمع: '+t.slice(-10).join(' '):''}
+ res=runAlign(text,live);if(!$('strict').checked)res.states=res.states.map((s,i)=>s==='ok'&&peeks.has(i)?'peeked':s);
  renderText();if(!live)finish(rec)}
 function finish(rec){$('result').hidden=false;$('score').textContent=res.score+'%';
  const cnt=k=>res.states.filter(s=>s===k).length,mist=cnt('wrong')+cnt('fixed');
  $('r1').textContent=res.ok+' of '+res.total+' words right first time';
  $('r2').textContent=mist+' mistake'+(mist===1?'':'s')+' · '+cnt('peeked')+' peeked · '+cnt('miss')+' missed';
- if(!rec){$('r3').textContent='Typed check only. Recite with the microphone to save progress.';return}
- const pass=res.score>=90&&!peekAllUsed;
- const p=P[cur.n]||{best:0,passes:0};p.last=res.score;p.best=Math.max(p.best||0,res.score);p.date=today();
- p.passes=pass?(p.passes||0)+1:0;if(pass)p.mem=true;const nw=new Date();p.hist=(p.hist||[]).concat([{d:ymd(nw)+' '+String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0'),s:res.score,m:mist,k:cnt('peeked'),x:$('strict').checked}]).slice(-60);const gap=pass?GAPS[Math.min(p.passes-1,GAPS.length-1)]:1;p.next=addDays(gap);P[cur.n]=p;save();
- $('r3').textContent=pass?'Memorised. Next review in '+gap+' day'+(gap>1?'s':'')+'.':(peekAllUsed?'You peeked at the whole hadith, so this does not count as memorised.':'Practise the red words, then try again.');
- renderList();renderHist()}
+ if(!rec)return;
+ const pass=res.score>=90;
+ const p=P[cur.n]||{best:0,passes:0};p.last=res.score;p.best=Math.max(p.best||0,res.score);
+ p.passes=pass?(p.passes||0)+1:0;if(pass)p.mem=true;const gap=pass?GAPS[Math.min(p.passes-1,GAPS.length-1)]:1;p.next=addDays(gap);
+ const nw=new Date();p.hist=(p.hist||[]).concat([{d:ymd(nw)+' '+String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0'),s:res.score,m:mist,k:cnt('peeked'),x:$('strict').checked}]).slice(-60);
+ P[cur.n]=p;save();
+ $('r3').textContent=pass?'Memorised. Next review in '+gap+' day'+(gap>1?'s':'')+'.':'Practise the red words, then try again.';
+ renderHist()}
 function renderHist(){const h=(P[cur.n]&&P[cur.n].hist)||[];$('histSum').textContent='Your history ('+h.length+' recitation'+(h.length===1?'':'s')+')';
- $('histList').innerHTML=h.length?h.slice().reverse().map(a=>'<div class="hrow"><span>'+esc(a.d.slice(5))+'</span><span class="hbar"><i style="width:'+(+a.s)+'%"></i></span><b>'+(+a.s)+'%</b><small>'+(+a.m)+' mistake'+(a.m==1?'':'s')+' · '+(+a.k)+' peeked'+(a.x?'':' · relaxed mode')+'</small></div>').join(''):'<p class="sample">No recitations yet. Your attempts will appear here.</p>'}
+ $('histList').innerHTML=h.length?h.slice().reverse().map(a=>'<div class="hrow"><span>'+esc(a.d.slice(5))+'</span><span class="hbar"><i style="width:'+(+a.s)+'%"></i></span><b>'+(+a.s)+'%</b><small>'+(+a.m)+' mistake'+(a.m==1?'':'s')+' · '+(+a.k)+' peeked'+(a.x?'':' · relaxed mode')+'</small></div>').join(''):'<p class="small">No recitations yet. Your attempts will appear here.</p>'}
 
-/* microphone: Claude dictation inside Claude, browser speech recognition elsewhere */
-let az=null,azOn=false,engine=null,dict=null,rec=null,listening=false,finals=[],partial='',sess='',alts=new Set();
+/* microphone: Azure if set up, otherwise the browser's own recognition */
+let az=null,azOn=false,rec=null,listening=false,finals=[],partial='',sess='',alts=new Set();
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const setStatus=(t,bad)=>{$('status').textContent=t;$('status').classList.toggle('err',!!bad)};
 const heardText=()=>finals.join(' ')+' '+partial;
 function micUI(on){listening=on;$('mic').classList.toggle('on',on);$('micLbl').textContent=on?'Stop':'Start reciting';renderText()}
-function startMic(){finals=[];partial='';sess='';alts=new Set();resetSession();$('typed').value='';
+function startMic(){finals=[];partial='';sess='';alts=new Set();resetSession();
  if(azOn&&window.SpeechSDK){startAzure();return}
- if(engine==='claude'&&dict){let pr;try{pr=dict.start()}catch(x){setStatus('Voice isn’t available inside Claude. Open the public link in Safari or Chrome.',true);return}Promise.resolve(pr).catch(err=>{micUI(false);setStatus(err&&err.message==='not_granted'?'Microphone permission was declined.':'Voice isn’t available here. Open the public link in Safari or Chrome.',true)});micUI(true);setStatus('Listening. Recite from memory.');return}
  if(SR){try{rec=new SR();rec.lang='ar-SA';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript+' ';for(let k=1;k<e.results[i].length;k++)Match.tokens(e.results[i][k].transcript).forEach(w=>alts.add(w))}sess=t;partial=t;update(heardText(),true);if(res.cursor>=res.total)stopMic()};
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micUI(false);setStatus('Microphone blocked here. Open the public link, or use “Test without a microphone”.',true)}else{micUI(false);setStatus('Speech recognition error: '+e.error+'. On iPhone, check Settings → General → Keyboard → Enable Dictation, and that Siri is on.',true)}};
-  rec.onstart=()=>setStatus('Listening in Arabic. Recite from memory.');
+  rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;micUI(false);setStatus(e.error==='not-allowed'||e.error==='service-not-allowed'?'Microphone blocked. Allow the microphone for this site, and check it is excluded from Lockdown Mode.':'Speech recognition error: '+e.error,true)};
   rec.onend=()=>{if(sess){finals.push(sess);sess='';partial=''}if(listening){try{rec.start()}catch(x){setTimeout(()=>{try{listening&&rec&&rec.start()}catch(y){}},250)}}};
+  rec.onstart=()=>setStatus('Listening. Recite from memory.');
   rec.start();micUI(true);setStatus('Starting the microphone…')}catch(x){micUI(false);setStatus('Could not start the microphone: '+(x&&x.message||x),true)}
   return}
- setStatus('This browser has no speech recognition. On iPhone open the link in Safari itself (not inside another app). On a computer use Chrome.',true)}
-function stopMic(){micUI(false);if(az){const r=az;az=null;r.stopContinuousRecognitionAsync(()=>{try{r.close()}catch(x){}update(heardText(),false,true)},()=>update(heardText(),false,true));return}
+ setStatus('This browser has no speech recognition. Open the link in Safari (iPhone) or Chrome.',true)}
+function stopMic(){micUI(false);
+ if(az){const r=az;az=null;r.stopContinuousRecognitionAsync(()=>{try{r.close()}catch(x){}update(heardText(),false,true)},()=>update(heardText(),false,true));return}
  if(rec){try{rec.stop()}catch(x){}rec=null}
- if(engine==='claude'&&dict){dict.stop().then(()=>update(heardText(),false,true)).catch(()=>update(heardText(),false,true));return}
  update(heardText(),false,true)}
-
-if(SR){engine='browser';setStatus('Ready. Tap Start and recite in Arabic.')}
-if(window.claude&&window.claude.use){window.claude.use('dictation').then(d=>{if(!d){if(!SR)setStatus('Voice needs Chrome or the public link. You can still test by typing below.');return}
- dict=d;engine='claude';setStatus('Ready. Tap Start and recite in Arabic.');
- d.onPartial(({text})=>{partial=text;update(heardText(),true)});
- d.onFinal(({text})=>{finals.push(text);partial='';update(heardText(),true)});
- d.onState(({state})=>{if(state==='idle'&&listening&&engine==='claude'){micUI(false);update(heardText(),false,true)}})}).catch(()=>{})}
-else if(!SR)setStatus('Voice needs Chrome or the public link. You can still test by typing below.');
-
 function startAzure(){const S=window.SpeechSDK,c=azCfg();try{
  const sc=S.SpeechConfig.fromSubscription(c.key,c.region);sc.speechRecognitionLanguage='ar-SA';
  az=new S.SpeechRecognizer(sc,S.AudioConfig.fromDefaultMicrophoneInput());
  const pl=S.PhraseListGrammar.fromRecognizer(az);
- words.map(w=>Match.strip(w).replace(/[،؛:؟.“”]/g,'')).filter(Boolean).forEach(w=>pl.addPhrase(w));
- words.map(w=>Match.strip(w)).join(' ').split(/[،؛:؟.]/).map(x=>x.trim()).filter(x=>x.split(' ').length>1).forEach(x=>pl.addPhrase(x));
+ words.map(w=>Match.strip(w).replace(/[،؛:؟.!“”]/g,'')).filter(Boolean).forEach(w=>pl.addPhrase(w));
+ words.map(w=>Match.strip(w)).join(' ').split(/[،؛:؟.!]/).map(x=>x.trim()).filter(x=>x.split(' ').length>1).forEach(x=>pl.addPhrase(x));
  az.recognizing=(s,e)=>{partial=e.result.text||'';update(heardText(),true);if(res&&res.cursor>=res.total)stopMic()};
- az.recognized=(s,e)=>{if(e.result.reason===S.ResultReason.RecognizedSpeech&&e.result.text){finals.push(e.result.text)}partial='';if(listening){update(heardText(),true);if(res&&res.cursor>=res.total)stopMic()}};
- az.canceled=(s,e)=>{if(e.reason===S.CancellationReason.Error){micUI(false);az=null;const c2=azCfg();setStatus('Checking what went wrong…',true);azTest(c2.key,c2.region).then(t=>setStatus(t==='ok'?'The key works, but the live connection was blocked ('+(e.errorDetails||'unknown')+'). Try Chrome on your Mac, or check this site is excluded from Lockdown Mode.':t+' Open “Voice engine” and save the key again.',true))}};
- micUI(true);setStatus('Connecting to Azure…');
- az.startContinuousRecognitionAsync(()=>{if(az&&listening)setStatus('Listening (Azure). Recite from memory.')},err=>{micUI(false);az=null;setStatus('Could not start Azure: '+err,true)})
+ az.recognized=(s,e)=>{if(e.result.reason===S.ResultReason.RecognizedSpeech&&e.result.text)finals.push(e.result.text);partial='';if(listening){update(heardText(),true);if(res&&res.cursor>=res.total)stopMic()}};
+ az.canceled=(s,e)=>{if(e.reason===S.CancellationReason.Error){micUI(false);az=null;setStatus('Checking what went wrong…',true);azTest(c.key,c.region).then(t=>setStatus(t==='ok'?'The key works, but the live connection was blocked ('+(e.errorDetails||'unknown')+'). Check this site is excluded from Lockdown Mode, or try Chrome.':t,true))}};
+ micUI(true);setStatus('Connecting…');
+ az.startContinuousRecognitionAsync(()=>{if(az&&listening)setStatus('Listening. Recite from memory.')},err=>{micUI(false);az=null;setStatus('Could not start Azure: '+err,true)})
  }catch(x){micUI(false);az=null;setStatus('Could not start Azure: '+(x&&x.message||x),true)}}
 function azCfg(){try{return JSON.parse(localStorage.getItem('arbain-azure')||'null')}catch(x){return null}}
-function loadAzure(){const c=azCfg();if(!c){azOn=false;$('engNote').textContent='Currently using the phone’s built-in recognition.';return}
- $('azRegion').value=c.region;$('engNote').textContent='Loading Azure…';
- const go=()=>{azOn=true;$('engNote').textContent='Using Azure Speech ('+c.region+').';setStatus('Ready (Azure). Tap Start and recite in Arabic.')};
- if(window.SpeechSDK)return go();
- const sc=document.createElement('script');sc.src='azure-speech-sdk.js';
- sc.onload=go;sc.onerror=()=>{azOn=false;$('engNote').textContent='Could not load Azure. Check your connection.'};document.head.appendChild(sc)}
 async function azTest(key,region){try{const r=await fetch('https://'+region+'.api.cognitive.microsoft.com/sts/v1.0/issueToken',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key}});
- if(r.ok)return'ok';if(r.status===401)return'This key was rejected. It may be wrong, regenerated, or from a resource in a different region than “'+region+'”.';if(r.status===403)return'Azure refused the key (403). The resource may still be setting up: wait 10 minutes and try again.';return'Azure answered with error '+r.status+'.'}
- catch(x){return'Could not reach Azure in region “'+region+'”. Check the region name exactly as shown on the Keys and Endpoint page (for example australiaeast), and that this site is excluded from Lockdown Mode.'}}
+ if(r.ok)return'ok';if(r.status===401)return'This key was rejected. It may be wrong, regenerated, or from a different region than “'+region+'”.';if(r.status===403)return'Azure refused the key (403). Wait 10 minutes and try again.';if(r.status===429)return'The free monthly allowance or the free tier’s limit on simultaneous use has been reached. Try again shortly.';return'Azure answered with error '+r.status+'.'}
+ catch(x){return'Could not reach Azure in region “'+region+'”. Check the region name, and that this site is excluded from Lockdown Mode.'}}
+function loadAzure(){const c=azCfg();$('shareBox').hidden=true;$('engForm').hidden=false;
+ if(!c){azOn=false;$('engNote').textContent='Using the phone’s built-in recognition.';setStatus(SR?'Ready. Tap Start and recite in Arabic.':'');return}
+ $('azRegion').value=c.region;$('engNote').textContent='Loading the voice engine…';
+ const go=()=>{azOn=true;$('engNote').textContent=c.invited?'Using the shared Azure voice engine from your invite.':'Using Azure Speech ('+c.region+').';$('shareBox').hidden=!!c.invited;$('engForm').hidden=!!c.invited;setStatus('Ready. Tap Start and recite in Arabic.')};
+ if(window.SpeechSDK)return go();
+ const sc=document.createElement('script');sc.src='azure-speech-sdk.js';sc.onload=go;sc.onerror=()=>{azOn=false;$('engNote').textContent='Could not load the voice engine. Check your connection.'};document.head.appendChild(sc)}
 $('azSave').onclick=async()=>{const key=$('azKey').value.trim(),region=$('azRegion').value.trim().toLowerCase().replace(/\s+/g,'');if(!key||!region){$('engNote').textContent='Enter both the key and the region.';return}
  $('engNote').textContent='Checking the key with Azure…';const t=await azTest(key,region);
- if(t!=='ok'){$('engNote').textContent=t;$('engNote').style.color='var(--red)';return}
- $('engNote').style.color='';try{localStorage.setItem('arbain-azure',JSON.stringify({key,region}))}catch(x){}$('azKey').value='';loadAzure()};
-$('azClear').onclick=()=>{try{localStorage.removeItem('arbain-azure')}catch(x){}azOn=false;loadAzure();setStatus(SR?'Ready. Tap Start and recite in Arabic.':'This browser has no speech recognition.')};
-function rerun(){if(res)update(lastText,lastLive,false);else renderText()}
+ if(t!=='ok'){$('engNote').textContent=t;return}
+ try{localStorage.setItem('arbain-azure',JSON.stringify({key,region}))}catch(x){}$('azKey').value='';loadAzure()};
+$('azClear').onclick=()=>{try{localStorage.removeItem('arbain-azure')}catch(x){}azOn=false;loadAzure()};
+$('shareBtn').onclick=()=>{const c=azCfg();if(!c)return;
+ const data=btoa(unescape(encodeURIComponent(JSON.stringify({key:c.key,region:c.region})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const url=location.origin+location.pathname+'#invite-'+data;
+ if(navigator.share){navigator.share({title:'Arbaʿīn Recite',text:'Try my 40 Hadith memorisation app. Open this link in Safari or Chrome:',url}).catch(()=>{})}
+ else{const o=$('shareOut');o.hidden=false;o.value=url;o.select();try{navigator.clipboard.writeText(url).then(()=>{$('engNote').textContent='Invite link copied.'})}catch(x){}}};
+
+/* events */
 $('mic').onclick=()=>{try{listening?stopMic():startMic()}catch(x){setStatus('Error: '+(x&&x.message||x),true)}};
-window.addEventListener('error',e=>setStatus('Script error: '+e.message,true));
-$('diag').textContent='Diagnostics: speech recognition '+(SR?'available':'NOT available')+' · secure page '+(window.isSecureContext?'yes':'no')+' · '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,140);
-$('peekWord').onclick=()=>{let i=res?res.cursor:0;while(i<words.length&&peeks.has(i))i++;if(i<words.length){peeks.add(i);rerun()}};
-$('memToggle').onclick=()=>{memHidden=!memHidden;memShown=0;$('memToggle').textContent=memHidden?'Show text':'Hide text';renderText()};
-$('memPeek').onclick=()=>{if(!memHidden){memHidden=true;memShown=0;$('memToggle').textContent='Show text'}if(memShown<words.length)memShown++;renderText()};
+$('peekWord').onclick=()=>{let i=res?res.cursor:0;while(i<words.length&&peeks.has(i))i++;if(i<words.length){peeks.add(i);if(res)update(lastText,lastLive,false);else renderText()}};
 $('strict').onchange=()=>{if(res)update(lastText,lastLive,false)};
 $('narr').onchange=()=>{buildWords();resetSession();renderText()};
 ['tashkeel','showTr'].forEach(id=>$(id).onchange=renderText);
-$('text').onclick=e=>{const s=e.target.closest('.w');if(!s)return;const i=+s.dataset.i;
- if(mode==='rec'&&res&&res.heard[i])setStatus('You said “'+res.heard[i]+'” here.')};
-$('t-read').onclick=()=>setMode('read');$('t-mem').onclick=()=>setMode('mem');$('t-rec').onclick=()=>setMode('rec');
-$('checkTyped').onclick=()=>{if(!$('typed').value.trim()){setStatus('Type what you recited first.');return}update($('typed').value,false,false)};
-$('sampleBtn').onclick=()=>{const t=($('narr').checked?Match.strip(cur.isn)+' ':'')+cur.sample;$('typed').value=t;$('sampleNote').textContent='Sample recitation: a few mistakes, each corrected straight after.';update(t,false,false)};
-$('listen').onclick=()=>{try{const u=new SpeechSynthesisUtterance(Match.strip(words.join(' ')));u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){setStatus('Audio playback is not available in this browser.')}};
+$('text').onclick=e=>{const s=e.target.closest('.w');if(s&&mode==='mem'&&res&&res.heard[+s.dataset.i])setStatus('You said “'+res.heard[+s.dataset.i]+'” here.')};
+$('t-read').onclick=()=>setMode('read');$('t-mem').onclick=()=>setMode('mem');
+$('listen').onclick=()=>{try{const u=new SpeechSynthesisUtterance(Match.strip(words.join(' ')));u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}};
 $('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.n)};
-$('homeBtn').onclick=()=>{if(listening)stopMic();try{history.replaceState(null,'','#')}catch(x){}show('home')};
-renderList();loadAzure();
-const m=/^#hadith-(\d+)$/.exec(location.hash);open(m?m[1]:1);
+$('contBtn').onclick=()=>open($('contBtn').dataset.n);
+$('homeBtn').onclick=()=>{if(listening)stopMic();try{history.replaceState(null,'',location.pathname)}catch(x){}show('home')};
+$('nextBtn').onclick=()=>{const i=H.indexOf(cur);if(i<H.length-1)open(H[i+1].n);else $('homeBtn').onclick()};
+$('prevBtn').onclick=()=>{const i=H.indexOf(cur);if(i>0)open(H[i-1].n)};
+window.addEventListener('error',e=>setStatus('Script error: '+e.message,true));
+$('diag').textContent='Speech recognition in this browser: '+(SR?'available':'not available')+'.';
+renderHome();loadAzure();
+const m=/^#hadith-(\d+)$/.exec(location.hash);if(m)open(m[1]);
+window.addEventListener('hashchange',()=>{if(takeInvite()){loadAzure();show('home')}});
 }
 </script>
 </body>
