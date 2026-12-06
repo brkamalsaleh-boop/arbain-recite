@@ -104,7 +104,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div id="readCtl" class="row"><button class="ghost" id="listen">Listen</button></div>
 
 <style>
-.recbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.recbar{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;margin-top:16px}
+.recbar .mic{flex:1;justify-content:center}
+.ico{width:56px;height:56px;padding:0;display:grid;place-items:center;flex:none;border-radius:16px}
 .mic{display:flex;align-items:center;gap:10px;background:var(--lap);color:var(--bg);border:0;border-radius:99px;padding:12px 22px 12px 14px;min-height:56px;font-weight:700;font-size:17px}
 .mic i{width:30px;height:30px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
 .mic i::after{content:"";width:10px;height:16px;border-radius:6px;background:var(--lap)}
@@ -131,11 +133,12 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <label class="chk"><input type="checkbox" id="strict" checked> Stop at mistakes: don't move on until the word is right</label>
 <div class="recbar">
 <button class="mic" id="mic"><i></i><span id="micLbl">Start reciting</span></button>
-<button class="ghost" id="peekWord">Peek next word</button>
-<button class="ghost" id="showAll" aria-pressed="false">Show hadith</button>
+<button class="ghost ico" id="peekWord" aria-label="Peek next word" title="Peek next word"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button class="ghost ico" id="showAll" aria-pressed="false" aria-label="Show hadith" title="Show hadith"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></button>
 </div>
 <p class="heard" id="heardLine" dir="rtl" lang="ar"></p>
 <p class="status" id="status"></p>
+<p class="small" style="margin:6px 0 0">Eye: peek next word · Book: show or hide the whole hadith</p>
 <div class="legend"><span style="color:var(--ink)">Correct</span><span style="color:var(--red)">Mistake</span><span style="color:var(--lap)">Peeked</span><span style="color:var(--amb)">Missed</span></div>
 <div class="result" id="result" hidden><div class="score" id="score"></div><p id="r1"></p><p id="r2"></p><p id="r3"></p></div>
 <details id="histBox"><summary id="histSum">Your history</summary><div id="histList"></div></details>
@@ -207,7 +210,7 @@ function renderHome(){const mem=H.filter(h=>P[h.n]&&P[h.n].mem).length,started=H
 function show(view){const st=view==='study';$('home').hidden=st;$('study').hidden=!st;$('navbar').hidden=!st;if(!st)renderHome();window.scrollTo(0,0)}
 
 /* study */
-function resetSession(){res=null;peeks=new Set();lastText='';showAll=false;showUsed=false;$('showAll').setAttribute('aria-pressed','false');$('showAll').textContent='Show hadith';$('result').hidden=true;$('heardLine').textContent=''}
+function resetSession(){res=null;peeks=new Set();lastText='';showAll=false;showUsed=false;$('showAll').setAttribute('aria-pressed','false');$('result').hidden=true;$('heardLine').textContent=''}
 function buildWords(){const iw=$('narr').checked?cur.isn.split(/\s+/).filter(Boolean):[];isnLen=iw.length;words=iw.concat(cur.ar.split(/\s+/).filter(Boolean))}
 function open(n){if(listening)stopMic();cur=H.find(h=>h.n==n)||H[0];
  $('title').textContent=cur.n+'. '+cur.t;$('meta').textContent='Narrated by '+cur.by+' · '+cur.src;$('srcAr').textContent=cur.srcAr;
@@ -299,7 +302,7 @@ $('shareBtn').onclick=()=>{const c=azCfg();if(!c)return;
 /* events */
 $('mic').onclick=()=>{try{listening?stopMic():startMic()}catch(x){setStatus('Error: '+(x&&x.message||x),true)}};
 $('peekWord').onclick=()=>{let i=res?res.cursor:0;while(i<words.length&&peeks.has(i))i++;if(i<words.length){peeks.add(i);if(res)update(lastText,lastLive,false);else renderText()}};
-$('showAll').onclick=()=>{showAll=!showAll;if(showAll)showUsed=true;$('showAll').setAttribute('aria-pressed',showAll);$('showAll').textContent=showAll?'Hide hadith':'Show hadith';renderText()};
+$('showAll').onclick=()=>{showAll=!showAll;if(showAll)showUsed=true;$('showAll').setAttribute('aria-pressed',showAll);$('showAll').setAttribute('aria-label',showAll?'Hide hadith':'Show hadith');$('showAll').title=showAll?'Hide hadith':'Show hadith';renderText()};
 $('strict').onchange=()=>{if(res)update(lastText,lastLive,false)};
 $('narr').onchange=()=>{buildWords();resetSession();renderText()};
 ['tashkeel','showTr'].forEach(id=>$(id).onchange=renderText);
