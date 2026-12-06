@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .ghost{white-space:nowrap;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px}
 </style>
 <div class="wrap">
-<header class="top"><h1>Arbaʿīn Recite <span>الأربعون</span></h1></header>
+<header class="top"><h1>Arbaʿīn Recite <span>الأربعون</span></h1><button class="ghost ico" id="topHome" aria-label="Home" title="Home" hidden style="width:48px;height:48px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></header>
 <p class="proto">Test version · English translation pending scholarly review</p>
 
 <section id="home">
@@ -207,7 +207,7 @@ function renderHome(){const mem=H.filter(h=>P[h.n]&&P[h.n].mem).length,started=H
   let b='';if(p&&p.next&&p.next<=today()&&p.mem)b='<span class="badge due">Review</span>';else if(p&&p.mem)b='<span class="badge done">Memorised</span>';else if(p)b='<span class="badge">'+best+'%</span>';
   return'<button class="item" data-n="'+h.n+'"><span class="num'+(p&&p.mem?' done':'')+'">'+h.n+'</span><span><b>'+esc(h.t)+'</b><small>'+esc(h.by)+(p?' · best '+best+'%':'')+'</small>'+(p?'<span class="pbar"><i style="width:'+(p.mem?100:best)+'%"></i></span>':'')+'</span>'+b+'</button>'}).join('')}
 
-function show(view){const st=view==='study';$('home').hidden=st;$('study').hidden=!st;$('navbar').hidden=!st;if(!st)renderHome();window.scrollTo(0,0)}
+function show(view){const st=view==='study';$('home').hidden=st;$('study').hidden=!st;$('navbar').hidden=!st;$('topHome').hidden=!st;if(!st)renderHome();window.scrollTo(0,0)}
 
 /* study */
 function resetSession(){res=null;peeks=new Set();lastText='';showAll=false;showUsed=false;$('showAll').setAttribute('aria-pressed','false');$('result').hidden=true;$('heardLine').textContent=''}
@@ -312,6 +312,7 @@ $('listen').onclick=()=>{try{const u=new SpeechSynthesisUtterance(Match.strip(wo
 $('list').onclick=e=>{const b=e.target.closest('.item');if(b)open(b.dataset.n)};
 $('contBtn').onclick=()=>open($('contBtn').dataset.n);
 $('homeBtn').onclick=()=>{if(listening)stopMic();try{history.replaceState(null,'',location.pathname)}catch(x){}show('home')};
+$('topHome').onclick=()=>$('homeBtn').onclick();
 $('nextBtn').onclick=()=>{const i=H.indexOf(cur);if(i<H.length-1)open(H[i+1].n);else $('homeBtn').onclick()};
 $('prevBtn').onclick=()=>{const i=H.indexOf(cur);if(i>0)open(H[i-1].n)};
 window.addEventListener('error',e=>setStatus('Script error: '+e.message,true));
